@@ -33,6 +33,12 @@
       "label": "OpenCode npm package"
     },
     {
+      "path": "npm/adr-kit/package.json",
+      "kind": "regex",
+      "pattern": "(\"version\": \")(\\d+\\.\\d+\\.\\d+)(\")",
+      "label": "npm name-holder package"
+    },
+    {
       "path": ".claude-plugin/marketplace.json",
       "kind": "json",
       "pointer": "/plugins/0/version",
