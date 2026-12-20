@@ -4,6 +4,9 @@ title: Add a low-friction decision note outside the ADR lifecycle
 status: To Do
 assignee: []
 created_date: '2026-12-20T22:33:57Z'
+updated_date: '2026-12-20T22:35:16Z'
+field_updated_at:
+  content: '2026-12-20T22:35:16.489Z'
 labels: []
 dependencies: []
 priority: medium
@@ -17,13 +20,13 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Midden in een taak ontbreekt een goedkope parkeerplaats voor een keuze die het vastleggen waard kan zijn maar nog geen ADR-vorm heeft. Voorstel: 'adr note "<een regel>"' schrijft een regel met timestamp naar docs/adr/notes.md; buiten lint/index/inject, wel geteld door adr-status en de guardian tot de notitie is uitgewerkt (naar grilling/ADR) of verwijderd. Vergelijkbaar met 'adrkit note'. Bron: vergelijking met luochang212/adr-kit (v0.42.0, TypeScript, npm-pakket adr-kit).
+Mid-task there is no cheap place to park a choice that may deserve recording but does not yet have the shape of an ADR. Proposal: 'adr note "<one line>"' appends a timestamped line to docs/adr/notes.md; outside lint, index and inject, but counted by adr-status and the guardian until the note is worked out (into grilling or an ADR) or deleted. Comparable to 'adrkit note'. Source: comparison with luochang212/adr-kit (v0.42.0, TypeScript, npm package adr-kit).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 adr note schrijft atomisch naar een notes-bestand buiten de ADR-set
-- [ ] #2 adr-lint, adr-index en inject negeren het bestand
-- [ ] #3 adr-status en guardian tonen het aantal openstaande notities
-- [ ] #4 Grill kan een notitie als bronmateriaal oppakken
+- [ ] #1 adr note writes atomically to a notes file outside the ADR set
+- [ ] #2 adr-lint, adr-index and inject ignore the file
+- [ ] #3 adr-status and the guardian show the number of open notes
+- [ ] #4 Grill can take a note as source material
 <!-- AC:END -->

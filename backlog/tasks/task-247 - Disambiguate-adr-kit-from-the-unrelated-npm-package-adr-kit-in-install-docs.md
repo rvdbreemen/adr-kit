@@ -4,10 +4,10 @@ title: Disambiguate adr-kit from the unrelated npm package adr-kit in install do
 status: Done
 assignee: []
 created_date: '2026-12-20T22:33:57Z'
-updated_date: '2026-12-20T22:34:27Z'
+updated_date: '2026-12-20T22:35:15Z'
 field_updated_at:
   status: '2026-12-20T22:34:27.954Z'
-  content: '2026-12-20T22:34:27.954Z'
+  content: '2026-12-20T22:35:15.782Z'
 labels: []
 dependencies: []
 priority: medium
@@ -20,23 +20,25 @@ workflow_history:
     from: To Do
     status: Done
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-20T22:35:15Z'
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Een onafhankelijk project, luochang212/adr-kit, publiceert het ongescopete npm-pakket 'adr-kit' (CLI 'adrkit', skills adrkit-* in .agents/). Een agent die INSTALL-AGENT.md volgt of 'installeer adr-kit' leest kan via 'npm i -g adr-kit' bij dat project uitkomen. Gekozen scenario B: alleen documenteren, niet hernoemen. Bron: vergelijking met luochang212/adr-kit (v0.42.0, TypeScript, npm-pakket adr-kit).
+An unrelated project, luochang212/adr-kit, publishes the unscoped npm package 'adr-kit' (command 'adrkit', skills adrkit-* in .agents/). An agent following INSTALL-AGENT.md or told to 'install adr-kit' can end up there via 'npm i -g adr-kit'. Chosen scenario: document, do not rename. Source: comparison with luochang212/adr-kit (v0.42.0, TypeScript, npm package adr-kit).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 INSTALL-AGENT.md zegt vroeg en expliciet dat 'npm install adr-kit' / 'adrkit' een ander project installeert en nooit de installroute is
-- [x] #2 TROUBLESHOOTING.md heeft een entry voor het herkennen en verwijderen van het verkeerde pakket (adrkit-commando, .agents/skills/adrkit-*, adr/-map met vier lifecycle-mappen)
-- [x] #3 Wijziging staat in canonieke bestanden; build-client-adapters --check geeft changed=0
+- [x] #1 INSTALL-AGENT.md states early and explicitly that 'npm install adr-kit' / 'adrkit' installs a different project and is never the install route
+- [x] #2 TROUBLESHOOTING.md has an entry on recognising and removing the wrong package (adrkit command, .agents/skills/adrkit-*, adr/ directory with four lifecycle folders)
+- [x] #3 Change made in canonical files; build-client-adapters --check reports changed=0
 <!-- AC:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-INSTALL-AGENT.md waarschuwt direct na de intro dat npm 'adr-kit'/'adrkit' een ander project is; TROUBLESHOOTING.md heeft de sectie 'Wrong package: npm adr-kit' met herkenning en veilige verwijdering. build-client-adapters --check: changed=0; tests/test_documentation_contracts.py groen.
+INSTALL-AGENT.md warns right after the intro that npm 'adr-kit'/'adrkit' is a different project; TROUBLESHOOTING.md gains 'Wrong package: npm adr-kit' with recognition signs and safe removal. build-client-adapters --check: changed=0; tests/test_documentation_contracts.py passes.
 <!-- SECTION:FINAL_SUMMARY:END -->

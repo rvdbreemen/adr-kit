@@ -4,6 +4,9 @@ title: Render an offline HTML decision atlas from ADR-INDEX.json
 status: To Do
 assignee: []
 created_date: '2026-12-20T22:33:58Z'
+updated_date: '2026-12-20T22:35:16Z'
+field_updated_at:
+  content: '2026-12-20T22:35:16.691Z'
 labels: []
 dependencies: []
 priority: low
@@ -17,13 +20,13 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Een enkel zelfstandig HTML-bestand (geen server/CDN) met beslissingskaart, tijdlijn, supersessie- en relatieketens en een doorzoekbare lijst van alle ADR's met volledige tekst. Nuttig voor communicatie naar architectuurteams en bestuurlijke verantwoording. Data staat al in docs/adr/ADR-INDEX.json. Bron: vergelijking met luochang212/adr-kit (v0.42.0, TypeScript, npm-pakket adr-kit). (zie daar 'adrkit atlas' en ADR 9, 11, 39).
+A single self-contained HTML file (no server, no CDN) with a decision map, timeline, supersession and relationship chains, and a searchable list of every ADR with its full text. Useful for communicating with architecture teams and for governance accountability. The data is already in docs/adr/ADR-INDEX.json. Source: comparison with luochang212/adr-kit (v0.42.0, TypeScript, npm package adr-kit). (see its 'adrkit atlas' and ADRs 9, 11, 39).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Nieuw commando (bijv. bin/adr-atlas) schrijft een offline HTML uit het index, stdlib-only
-- [ ] #2 Toont lifecycle-status, supersedes/superseded-by en relaties; historische ADR's apart gemarkeerd
-- [ ] #3 Deterministisch: zelfde index geeft byte-identieke output
-- [ ] #4 Respecteert ADR-010 regellimieten
+- [ ] #1 A new command (for example bin/adr-atlas) writes an offline HTML file from the index, stdlib-only
+- [ ] #2 Shows lifecycle status, supersedes/superseded-by and relationships; historical ADRs are marked separately
+- [ ] #3 Deterministic: the same index gives byte-identical output
+- [ ] #4 Respects the ADR-010 line limits
 <!-- AC:END -->

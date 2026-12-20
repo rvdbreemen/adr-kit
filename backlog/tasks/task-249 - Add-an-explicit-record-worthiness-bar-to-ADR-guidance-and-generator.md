@@ -4,6 +4,9 @@ title: Add an explicit record-worthiness bar to ADR guidance and generator
 status: To Do
 assignee: []
 created_date: '2026-12-20T22:33:57Z'
+updated_date: '2026-12-20T22:35:16Z'
+field_updated_at:
+  content: '2026-12-20T22:35:16.271Z'
 labels: []
 dependencies: []
 priority: high
@@ -17,12 +20,12 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Omdat adr-kit ADR's goedkoop maakt (generator, grilling), groeit het risico op ruis-ADR's die injectie en judge verwateren. Neem een expliciet criterium op: leg alleen vast wat code, tests en bestaande docs niet betrouwbaar uitleggen; weeg belang, reikwijdte, levensduur, bestendigheid tegen veroudering en verborgenheid; routine-upgrades zijn geen besluit; een bestaande ADR is geen precedent; benoem een veto-test. Bron: vergelijking met luochang212/adr-kit (v0.42.0, TypeScript, npm-pakket adr-kit). (zie daar ADR 45, 54 en docs/recording-evaluation.md).
+Because adr-kit makes ADRs cheap to write (generator, grilling), the risk of noise ADRs that dilute injection and the judge grows. Add an explicit bar: record only what code, tests and existing docs cannot reliably explain; weigh importance, breadth of impact, longevity, resistance to going stale and hiddenness; routine upgrades are not decisions; an existing ADR is no precedent for similar ones; name a veto test. Source: comparison with luochang212/adr-kit (v0.42.0, TypeScript, npm package adr-kit). (see its ADRs 45, 54 and docs/recording-evaluation.md).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 .adr-kit/ADR-guide.md bevat de worthiness-bar met voorbeelden van wel/niet vastleggen
-- [ ] #2 Generator-agent en /adr-kit:adr en /adr-kit:grill passen de bar toe en kunnen 'geen ADR nodig' als uitkomst geven
-- [ ] #3 Wijziging staat in canonieke bestanden; build-client-adapters --check geeft changed=0
+- [ ] #1 .adr-kit/ADR-guide.md contains the worthiness bar with examples of what to record and what not to
+- [ ] #2 The generator agent, /adr-kit:adr and /adr-kit:grill apply the bar and can conclude 'no ADR needed'
+- [ ] #3 Change made in canonical files; build-client-adapters --check reports changed=0
 <!-- AC:END -->
