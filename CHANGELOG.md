@@ -4,6 +4,12 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- `INSTALL-AGENT.md` and `TROUBLESHOOTING.md` warn that the npm package
+  `adr-kit` (command `adrkit`) is an unrelated project, never the install
+  route for ADR Kit, and explain how to recognise and remove it (TASK-247).
+
 ## [0.61.1] - 2026-11-19
 
 This patch restores Codex lifecycle hooks on Windows and fixes ADR index

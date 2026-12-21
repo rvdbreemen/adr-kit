@@ -8,6 +8,16 @@ Detailed client background and manual recovery steps remain in
 Do not read the full README before starting: this runbook contains the
 minimum complete installation contract.
 
+> **Not the npm package `adr-kit`.** An unrelated project publishes an npm
+> package named `adr-kit` with an `adrkit` command and `adrkit-*` skills. It is
+> not this toolkit. Never install ADR Kit with `npm install adr-kit` or
+> `npm install -g adr-kit`, and never run `adrkit` as part of this runbook:
+> install from this repository's checkout or a client marketplace as described
+> below. If a project already has an `adrkit` command or an `adr/` directory
+> with `proposed/`, `implemented/`, `rejected/`, and `archived/` folders, that
+> is the other tool; see
+> [TROUBLESHOOTING.md](TROUBLESHOOTING.md#wrong-package-npm-adr-kit).
+
 ## Agent quick contract
 
 After locating the ADR Kit checkout, discover formats and verify their

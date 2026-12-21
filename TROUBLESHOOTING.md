@@ -62,3 +62,21 @@ For a stale native registration, review the desired-state plan before repair:
 python scripts/install-agent-envs.py --plan
 python scripts/install-agent-envs.py --clients codex
 ```
+
+## Wrong package: npm `adr-kit`
+
+An unrelated project publishes the npm package `adr-kit` (command `adrkit`).
+It is not this toolkit and shares no files, commands, or ADR format with it.
+Signs that it was installed instead of, or next to, ADR Kit:
+
+- an `adrkit` command on `PATH` (`npm ls -g adr-kit` lists it);
+- `.agents/skills/adrkit-*` or `.claude/skills/adrkit-*` directories;
+- an `adr/` directory with `config.yaml` and `proposed/`, `implemented/`,
+  `rejected/`, and `archived/` folders, instead of `docs/adr/`.
+
+If it was installed by mistake, remove the global package with
+`npm uninstall -g adr-kit` and leave any `adr/` records alone until a person
+decides what to keep: they are project content, not ADR Kit state. Then follow
+[INSTALL-AGENT.md](INSTALL-AGENT.md) from the start. The two tools can coexist
+in one repository, but their `AGENTS.md` sections must not be merged or read
+as one instruction set.
