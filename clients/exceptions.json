@@ -24,6 +24,18 @@
       "fixture": "clients/fixtures/copilot-lifecycle-event-limit.json",
       "rationale": "Copilot CLI does not expose SubagentStart or PreCompact lifecycle hooks.",
       "user_effect": "Session and prompt context stay native, while generated workflow guidance requires selected ADR context to be carried forward without broadening."
+    },
+    {
+      "id": "hermes-deferred-tool-context",
+      "fixture": "clients/fixtures/hermes-deferred-tool-context.json",
+      "rationale": "Hermes' pre_tool_call wire accepts only block, modify and approve, and post_tool_call returns are ignored, so tool-event context has no injection channel.",
+      "user_effect": "Pre-edit and post-edit ADR context reach the model on the next pre_llm_call instead of during the tool call; the pre-commit hook and CI remain the blocking gates."
+    },
+    {
+      "id": "hermes-missing-lifecycle-moments",
+      "fixture": "clients/fixtures/hermes-missing-lifecycle-moments.json",
+      "rationale": "Hermes exposes no pre-compaction context channel, no plan-exit event and no context channel on subagent events.",
+      "user_effect": "Session and prompt context stay native; plan exit, subagent and compaction receive no ADR context from the hook."
     }
   ]
 }

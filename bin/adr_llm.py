@@ -76,6 +76,7 @@ HOST_COMMANDS = {
     "github-copilot-cli": ["copilot", "-p"],
     "opencode-cli": ["opencode", "run", "--pure"],
     "omp-cli": ["omp", "-p", "--no-extensions", "--no-session", "--no-tools"],
+    "hermes-cli": ["hermes", "chat", "--query-file", "-", "--oneshot", "--quiet"],
 }
 
 # Machine-local, gitignored sibling of .adr-kit.json. Neither entry point can

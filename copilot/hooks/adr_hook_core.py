@@ -741,6 +741,7 @@ def _client_grill(client: str, arguments: str) -> str:
         "claude-code-cli": "/adr-kit:grill",
         "codex-cli": "$adr-kit:grill",
         "github-copilot-cli": "adr-kit:grill",
+        "hermes-cli": "/adr-kit-grill",
     }.get(client, "adr-kit:grill")
     return f"{prefix} {arguments}"
 
