@@ -72,6 +72,8 @@ def _native_deep(root: Path, name: str, executable: str) -> dict:
     command = (
         [executable, "plugin", "list", "--json"]
         if name in {"claude", "codex"}
+        else [executable, "plugins", "list", "--json"]
+        if name == "hermes"
         else [executable, "plugin", "list"]
     )
     try:

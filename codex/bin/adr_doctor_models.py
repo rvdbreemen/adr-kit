@@ -78,7 +78,7 @@ def build_report(
     repairs: list[dict[str, Any]],
 ) -> dict[str, Any]:
     client_status = {}
-    for client in ("claude", "codex", "copilot"):
+    for client in ("claude", "codex", "copilot", "hermes"):
         relevant = [item["status"] for item in checks if item["client"] == client]
         client_status[client] = (
             max(relevant, key=lambda value: STATUS_ORDER.get(value, 0))
@@ -182,5 +182,7 @@ def client_root(plugin_root: Path, client: str) -> Path | None:
     """
     owner = generated_tree_owner(plugin_root)
     if owner is None:
-        return plugin_root if client == "claude" else plugin_root / client
+        # Hermes has no per-client mirror tree: its bridge reads the canonical
+        # root's hooks and MCP manifest (ADR-051).
+        return plugin_root if client in {"claude", "hermes"} else plugin_root / client
     return plugin_root if client == owner else None

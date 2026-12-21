@@ -39,6 +39,7 @@ from threading import Lock
 logger = logging.getLogger(__name__)
 
 HOST_CLIENT = "hermes-cli"
+POINTER_NAME = "adr-kit-root.txt"
 MAX_CONTEXT_CHARS = 8000
 WRITE_TOOLS = {"write_file": "Write", "patch": "Edit"}
 PR_CREATE_RE = re.compile(r"(?:^|[;&|]\s*)gh\s+pr\s+create\b")
@@ -55,11 +56,29 @@ def _is_runtime(path: Path) -> bool:
     return (path / "hooks" / "adr-hook.py").is_file()
 
 
+def _pointer_root(plugin_dir: Path) -> Path | None:
+    """The checkout the installer recorded next to the plugin, if any."""
+    try:
+        raw = (plugin_dir / POINTER_NAME).read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError):
+        return None
+    if not raw:
+        return None
+    candidate = Path(raw)
+    try:
+        return candidate if _is_runtime(candidate) else None
+    except OSError:
+        return None
+
+
 def adr_kit_root() -> Path | None:
     """The checkout that carries hooks/adr-hook.py, or None when there is none."""
     env = os.environ.get("ADR_KIT")
     plugin_dir = Path(__file__).resolve().parent
     candidates = [Path(env)] if env else []
+    pointer = _pointer_root(plugin_dir)
+    if pointer is not None:
+        candidates.append(pointer)
     candidates.extend([plugin_dir.parent, plugin_dir])
     for candidate in candidates:
         try:
@@ -143,6 +162,47 @@ def _edit_payload(args: dict, event: str, workspace: str, session_id: str) -> di
         "session_id": session_id,
         "cwd": workspace,
     }
+
+
+def _skill_description(skill_md: Path) -> str:
+    try:
+        text = skill_md.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return ""
+    if not text.startswith("---"):
+        return ""
+    frontmatter = text.split("---", 2)[1] if text.count("---") >= 2 else ""
+    match = re.search(r"^description:\s*['\"]?(.+?)['\"]?\s*$", frontmatter, re.MULTILINE)
+    if not match:
+        return ""
+    return " ".join(match.group(1).split())[:60]
+
+
+def _register_surface(ctx, root: Path) -> None:
+    """Hand Hermes the skills and the root the skill commands resolve (ADR-051)."""
+    register_env = getattr(ctx, "register_session_env", None)
+    if callable(register_env):
+        try:
+            register_env(["ADR_KIT_ROOT"], lambda _session_id, value=str(root): value)
+        except Exception:  # noqa: BLE001 -- fail-open is the contract
+            logger.debug("adr-kit: register_session_env refused", exc_info=True)
+    register_skill = getattr(ctx, "register_skill", None)
+    if not callable(register_skill):
+        return
+    skills_dir = root / "skills"
+    try:
+        entries = sorted(skills_dir.glob("*/SKILL.md"))
+    except OSError:
+        return
+    for skill_md in entries:
+        try:
+            register_skill(
+                skill_md.parent.name,
+                str(skill_md),
+                description=_skill_description(skill_md),
+            )
+        except Exception:  # noqa: BLE001 -- one bad skill must not take the plugin down
+            logger.debug("adr-kit: register_skill refused %s", skill_md.parent.name, exc_info=True)
 
 
 def register(ctx) -> None:
@@ -260,3 +320,6 @@ def register(ctx) -> None:
     ctx.register_hook("pre_llm_call", on_pre_llm_call)
     ctx.register_hook("pre_tool_call", on_pre_tool_call)
     ctx.register_hook("post_tool_call", on_post_tool_call)
+    root = adr_kit_root()
+    if root is not None:
+        _register_surface(ctx, root)

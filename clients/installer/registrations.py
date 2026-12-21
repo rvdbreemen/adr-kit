@@ -32,6 +32,7 @@ from typing import Callable, Mapping, Sequence
 
 from .contracts import SPECS
 from .detection import Client
+from .hermes import hermes_plugin_directory, installed_plugin_version
 
 Runner = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
 
@@ -122,6 +123,10 @@ def codex_installed_version(client: Client | None, runner: Runner) -> str | None
     return None
 
 
+def hermes_installed_version(env: Mapping[str, str] | None = None) -> str | None:
+    return installed_plugin_version(hermes_plugin_directory(env))
+
+
 def read_installed_versions(
     clients: Mapping[str, Client],
     *,
@@ -133,4 +138,5 @@ def read_installed_versions(
         "claude": claude_installed_version(env),
         "codex": codex_installed_version(clients.get("codex"), runner),
         "copilot": copilot_installed_version(env),
+        "hermes": hermes_installed_version(env),
     }
