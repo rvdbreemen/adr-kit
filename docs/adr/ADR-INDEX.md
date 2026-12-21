@@ -56,4 +56,4 @@ One row per Architecture Decision Record. Scope is the Enforcement `path_glob` s
 | ADR-048 | Accepted | - | Chosen option: certify each client on every platform it runs on, from a real run on that platform, because a claim ca... |
 | ADR-049 | Accepted | `hooks/adr_hook_core.py`, `opencode/plugin.ts` | Chosen option: record the host client at the first session, confirm through the session model, and keep every answer... |
 | ADR-050 | Accepted | `omp/extension.ts` | Chosen option: certify OMP as a fourth native client, carried by a thin extension, because the maintainer wants OMP t... |
-| ADR-051 | Proposed | - | Chosen option: certify Hermes as a fifth native client, carried by a thin plugin, because the maintainer wants Hermes... |
+| ADR-051 | Accepted | - | Chosen option: certify Hermes as a fifth native client, carried by a thin plugin, because the maintainer wants Hermes... |

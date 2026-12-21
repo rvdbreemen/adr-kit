@@ -376,7 +376,6 @@
           "outcome": "edit-governance",
           "mode": "native",
           "native_event": "pre_tool_call",
-          "matcher": "write_file|patch",
           "degradation_id": "hermes-deferred-tool-context"
         },
         "task-context": {
@@ -410,14 +409,12 @@
         "pr-create": {
           "outcome": "enforcement",
           "mode": "native",
-          "native_event": "pre_tool_call",
-          "matcher": "terminal"
+          "native_event": "pre_tool_call"
         },
         "post-edit-governance": {
           "outcome": "edit-governance",
           "mode": "native",
           "native_event": "post_tool_call",
-          "matcher": "write_file|patch",
           "degradation_id": "hermes-deferred-tool-context"
         }
       },

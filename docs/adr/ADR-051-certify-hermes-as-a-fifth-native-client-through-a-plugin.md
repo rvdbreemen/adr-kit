@@ -1,7 +1,7 @@
 ---
 id: "ADR-051"
 title: "Certify Hermes as a Fifth Native Client Through a Thin Plugin"
-status: "Proposed"
+status: "Accepted"
 date: "2026-12-21"
 binding: false
 gate: null
@@ -46,7 +46,7 @@ format: "madr"
 
 ## Status
 
-Proposed, 2026-12-21.
+Accepted, 2026-12-21.
 
 ## Status History
 
@@ -57,6 +57,11 @@ status_history:
     changed_by: "User: Robert van den Breemen"
     reason: Initial proposal
     changed_via: adr-kit
+  - date: 2026-12-21
+    status: Accepted
+    changed_by: "User: Robert van den Breemen"
+    reason: Accepted decision after all four verification gates passed
+    changed_via: adr-kit lifecycle
 ```
 
 ## Context and Problem Statement
