@@ -519,3 +519,44 @@ def test_the_recorded_probe_is_real_evidence():
                 assert record["version"], path.name
                 assert record["platform"], path.name
                 assert record["observed_events"], path.name
+
+
+def test_hermes_instructions_share_agents_md_with_codex(tmp_path):
+    """Hermes reads AGENTS.md hierarchically; its block owns its own markers.
+
+    Selecting codex and hermes together must not overwrite either block, and a
+    project-level uninstall of hermes may only remove hermes' block (ADR-051).
+    """
+    agents = tmp_path / "AGENTS.md"
+    agents.write_text("# Team rules\n\nKEEP-THIS-GUIDANCE\n", encoding="utf-8")
+
+    result = _run(
+        "--clients", "codex-cli,hermes-cli", "--project-root", str(tmp_path),
+        "--no-pre-commit", cwd=tmp_path,
+    )
+
+    assert result.returncode == 0, result.stderr
+    text = agents.read_text(encoding="utf-8")
+    assert "<!-- ADR-KIT CODEX START -->" in text
+    assert "<!-- ADR-KIT HERMES START -->" in text
+    assert "adr-kit:context" in text
+    assert "KEEP-THIS-GUIDANCE" in text
+
+    uninstall = (
+        "import sys\n"
+        f"sys.path.insert(0, {str(REPO_ROOT / 'scripts')!r})\n"
+        "from pathlib import Path\n"
+        "from project_setup import plan_uninstall, apply_changes\n"
+        f"root = Path({str(tmp_path)!r})\n"
+        "apply_changes(root, plan_uninstall(root, ['hermes']), configure_hooks_path=False)\n"
+    )
+    removed = subprocess.run(
+        [sys.executable, "-c", uninstall], capture_output=True, text=True,
+        encoding="utf-8", errors="replace", cwd=tmp_path,
+    )
+
+    assert removed.returncode == 0, removed.stderr
+    after = agents.read_text(encoding="utf-8")
+    assert "ADR-KIT HERMES" not in after
+    assert "<!-- ADR-KIT CODEX START -->" in after
+    assert "KEEP-THIS-GUIDANCE" in after

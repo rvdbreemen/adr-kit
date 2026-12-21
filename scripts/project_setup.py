@@ -21,6 +21,9 @@ CLIENT_FILES = {
     "codex": (Path("AGENTS.md"), "CODEX"),
     "claude": (Path("CLAUDE.md"), "CLAUDE"),
     "copilot": (Path(".github/copilot-instructions.md"), "COPILOT"),
+    # Hermes reads AGENTS.md hierarchically; its block lives beside codex's
+    # with its own marker label (ADR-051).
+    "hermes": (Path("AGENTS.md"), "HERMES"),
 }
 LEGACY_GUIDES = {
     "codex": Path(".agents/adr-kit-guide.md"),
@@ -55,6 +58,10 @@ def marker_block(client: str) -> str:
         "copilot": (
             "Use the ADR Kit context, ADR authoring, and judge prompts before "
             "implementation, architectural decisions, and commit."
+        ),
+        "hermes": (
+            "Use the `adr-kit:context` skill before implementation, "
+            "`adr-kit:adr` for new decisions, and `adr-kit:judge` before commit."
         ),
     }
     return (
@@ -250,20 +257,27 @@ def collect_changes(
             )
         )
 
+    instruction_changes: dict[Path, PlannedChange] = {}
     for client in selected:
         relative, _ = CLIENT_FILES[client]
         path = root / relative
-        old = path.read_bytes() if path.exists() else None
+        already_planned = instruction_changes.get(path)
+        old = already_planned.new if already_planned else (
+            path.read_bytes() if path.exists() else None
+        )
         change = update_instruction(path, old, client)
-        if change:
-            if old is not None:
-                backup = _backup_path(root, relative, old, "instruction")
-                backup_change = _backup_change(
-                    backup, old, "backup-instruction"
-                )
-                if backup_change:
-                    changes.append(backup_change)
-            changes.append(change)
+        if not change:
+            continue
+        original = already_planned.old if already_planned else old
+        if not already_planned and old is not None:
+            backup = _backup_path(root, relative, old, "instruction")
+            backup_change = _backup_change(backup, old, "backup-instruction")
+            if backup_change:
+                changes.append(backup_change)
+        instruction_changes[path] = PlannedChange(
+            path, original, change.new, change.action
+        )
+    changes.extend(instruction_changes.values())
 
     for client, legacy_relative in LEGACY_GUIDES.items():
         if client not in selected:

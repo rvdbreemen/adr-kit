@@ -48,7 +48,9 @@ CLIENT_ALIASES = {
     "claude-code-cli": "claude",
     "codex-cli": "codex",
     "github-copilot-cli": "copilot",
+    "hermes-cli": "hermes",
 }
+NATIVE_CLIENTS = ("claude", "codex", "copilot", "hermes")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -70,8 +72,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--clients",
         default=None,
-        help="Comma-separated selected native clients: claude, codex, copilot. "
-        "Full client ids such as codex-cli are accepted and normalised.",
+        help="Comma-separated selected native clients: claude, codex, copilot, "
+        "hermes. Full client ids such as codex-cli are accepted and normalised.",
     )
     parser.add_argument(
         "--client",
@@ -114,10 +116,10 @@ def _selected_clients(raw: str | None) -> list[str]:
         if not name:
             continue
         name = CLIENT_ALIASES.get(name, name)
-        if name not in ("claude", "codex", "copilot"):
+        if name not in NATIVE_CLIENTS:
             raise SystemExit(
                 f"adr-kit:setup: unknown client {item.strip()!r}; expected one "
-                f"of claude, codex, copilot (or the full ids "
+                f"of {', '.join(NATIVE_CLIENTS)} (or the full ids "
                 f"{', '.join(sorted(CLIENT_ALIASES))})"
             )
         if name not in selected:
