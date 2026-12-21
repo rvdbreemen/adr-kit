@@ -190,6 +190,10 @@ def _make_tree(tmp_path: Path) -> Path:
     (root / "docs" / "adr-grilling.md").write_text(
         "```yaml\n" + READINESS_WORKFLOW + "```\n", encoding="utf-8"
     )
+    (root / "hermes").mkdir()
+    (root / "hermes" / "plugin.yaml").write_text(
+        "name: adr-kit\nversion: 0.30.0\ndescription: x\n", encoding="utf-8"
+    )
     return root
 
 
@@ -230,6 +234,9 @@ def test_bump_updates_both_client_manifests_and_release_artifacts(tmp_path):
         (root / ".github" / "plugin" / "marketplace.json").read_text()
     )
     assert copilot_marketplace["plugins"][0]["version"] == "0.31.0"
+    hermes_plugin = (root / "hermes" / "plugin.yaml").read_text(encoding="utf-8")
+    assert "version: 0.31.0" in hermes_plugin
+    assert "version: 0.30.0" not in hermes_plugin
     marketplace = json.loads(
         (root / ".claude-plugin" / "marketplace.json").read_text()
     )
@@ -573,6 +580,7 @@ def test_staging_hint_names_every_changed_target(tmp_path):
         "codex/.codex-plugin/plugin.json",
         "copilot/plugin.json",
         ".github/plugin/marketplace.json",
+        "hermes/plugin.yaml",
         "package.json",
         "CHANGELOG.md",
         "templates/githooks/pre-commit",
