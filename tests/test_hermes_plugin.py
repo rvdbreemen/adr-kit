@@ -210,6 +210,21 @@ def test_only_a_path_crosses_the_hook_boundary(tmp_path, monkeypatch):
     assert payload["tool_input"] == {"file_path": "src/thing.py"}
 
 
+def test_queued_context_accumulates_across_tool_events(tmp_path, monkeypatch):
+    project = _project(tmp_path)
+    module, _ = _load(monkeypatch, project)
+
+    module._queue("s", "PreToolUse", "first file decisions")
+    module._queue("s", "PreToolUse", "second file decisions")
+
+    drained = module._drain("s")
+    assert "first file decisions" in drained
+    assert "second file decisions" in drained
+    module._queue("bounded", "PreToolUse", "x" * 10_000)
+    module._queue("bounded", "PreToolUse", "y" * 10_000)
+    assert len(module._PENDING["bounded"]) == module.MAX_CONTEXT_CHARS
+
+
 def test_post_edit_backstop_is_delivered_on_the_next_turn(tmp_path, monkeypatch):
     project = _project(tmp_path)
     module, ctx = _load(monkeypatch, project)

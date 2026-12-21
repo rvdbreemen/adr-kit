@@ -35,8 +35,9 @@ def _prepared(tmp_path: Path) -> Path:
 
 
 class _Runner:
-    def __init__(self):
+    def __init__(self, root: str | None = None):
         self.commands: list[list[str]] = []
+        self.root = root
 
     def __call__(self, command):
         self.commands.append(list(command))
@@ -44,6 +45,11 @@ class _Runner:
         if "plugins list" in joined:
             return subprocess.CompletedProcess(
                 command, 0, json.dumps([{"name": "adr-kit", "status": "enabled", "version": "0.61.1"}]), ""
+            )
+        if "config get mcp_servers.adr-kit" in joined:
+            args = ["adr-mcp", "--root", self.root] if self.root else []
+            return subprocess.CompletedProcess(
+                command, 0, json.dumps({"command": "python", "args": args, "enabled": True}), ""
             )
         if "mcp list" in joined:
             return subprocess.CompletedProcess(command, 0, "adr-kit  C:/python adr-mcp  all  enabled", "")
@@ -81,11 +87,86 @@ def test_a_second_install_at_the_same_root_is_a_noop(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(home))
     source = _prepared(tmp_path)
     HERMES.install_hermes(_client(), source, False, _Runner())
-    runner = _Runner()
+    runner = _Runner(root=str(source.resolve()))
 
     HERMES.install_hermes(_client(), source, False, runner)
 
-    assert runner.commands == []
+    joined = [" ".join(command) for command in runner.commands]
+    assert all("plugins list" in item or "config get" in item for item in joined)
+    assert len(joined) == 2
+
+
+def test_a_retry_after_a_failed_activation_does_not_take_the_noop_path(tmp_path, monkeypatch):
+    home = tmp_path / "hermes-home"
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    source = _prepared(tmp_path)
+
+    class StatefulRunner:
+        def __init__(self):
+            self.enabled = False
+            self.mcp = None
+            self.fail = False
+            self.commands: list[list[str]] = []
+
+        def __call__(self, command):
+            self.commands.append(list(command))
+            joined = " ".join(command)
+            if self.fail:
+                return subprocess.CompletedProcess(command, 1, "", "activation failed")
+            if "plugins enable adr-kit" in joined:
+                self.enabled = True
+            elif "config set mcp_servers.adr-kit" in joined:
+                self.mcp = json.loads(command[-1])
+            elif "plugins list" in joined:
+                status = "enabled" if self.enabled else "disabled"
+                return subprocess.CompletedProcess(
+                    command, 0, json.dumps([{"name": "adr-kit", "status": status}]), ""
+                )
+            elif "config get mcp_servers.adr-kit" in joined:
+                return subprocess.CompletedProcess(command, 0, json.dumps(self.mcp or {}), "")
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+    runner = StatefulRunner()
+    runner.fail = True
+    try:
+        HERMES.install_hermes(_client(), source, False, runner)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("a failed activation did not raise")
+
+    runner.fail = False
+    runner.commands.clear()
+    HERMES.install_hermes(_client(), source, False, runner)
+
+    joined = [" ".join(command) for command in runner.commands]
+    assert any("plugins enable adr-kit" in item for item in joined)
+    assert any("config set mcp_servers.adr-kit" in item for item in joined)
+    assert runner.enabled is True
+    assert runner.mcp and str(source.resolve()) in runner.mcp["args"]
+
+
+def test_a_disabled_plugin_is_reactivated_instead_of_noop(tmp_path, monkeypatch):
+    home = tmp_path / "hermes-home"
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    source = _prepared(tmp_path)
+    HERMES.install_hermes(_client(), source, False, _Runner())
+
+    class DisabledRunner(_Runner):
+        def __call__(self, command):
+            joined = " ".join(command)
+            if "plugins list" in joined:
+                self.commands.append(list(command))
+                return subprocess.CompletedProcess(
+                    command, 0, json.dumps([{"name": "adr-kit", "status": "disabled"}]), ""
+                )
+            return super().__call__(command)
+
+    runner = DisabledRunner(root=str(source.resolve()))
+    HERMES.install_hermes(_client(), source, False, runner)
+
+    joined = [" ".join(command) for command in runner.commands]
+    assert any("plugins enable adr-kit" in item for item in joined)
 
 
 def test_an_unowned_directory_is_refused(tmp_path, monkeypatch):

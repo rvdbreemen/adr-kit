@@ -119,6 +119,7 @@ def install_hermes(
         and installed_version
         and current_root == desired_root
         and installed_version == _source_version(plugin_source)
+        and _activation_healthy(client, runner, desired_root)
     ):
         print(f"  no-op: {PLUGIN_NAME} {installed_version} is already healthy at {target}")
         return
@@ -147,6 +148,37 @@ def _source_version(plugin_source: Path) -> str | None:
         return None
     match = _VERSION_RE.search(text)
     return match.group(1) if match else None
+
+
+def _activation_healthy(client: Client, runner: Runner, desired_root: str) -> bool:
+    """True only when the plugin is enabled and the MCP server points here."""
+    listed = runner([client.executable, "plugins", "list", "--json"])
+    if listed.returncode:
+        return False
+    try:
+        entries = json.loads(listed.stdout or "[]")
+    except json.JSONDecodeError:
+        return False
+    entry = (
+        next(
+            (item for item in entries if isinstance(item, dict) and item.get("name") == PLUGIN_NAME),
+            None,
+        )
+        if isinstance(entries, list)
+        else None
+    )
+    if entry is None or entry.get("status") != "enabled":
+        return False
+    mcp = runner([client.executable, "config", "get", f"mcp_servers.{PLUGIN_NAME}", "--json"])
+    if mcp.returncode:
+        return False
+    try:
+        config = json.loads(mcp.stdout or "{}")
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(config, dict) or config.get("enabled") is not True:
+        return False
+    return desired_root in (config.get("args") or [])
 
 
 def validate_hermes(client: Client, runner: Runner) -> None:

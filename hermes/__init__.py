@@ -106,7 +106,9 @@ def _queue(session_id: str, label: str, context: str) -> None:
         return
     piece = f"{label}:\n{context.strip()}"
     with _PENDING_LOCK:
-        _PENDING[session_id] = piece[:MAX_CONTEXT_CHARS]
+        previous = _PENDING.get(session_id, "")
+        combined = f"{previous}\n\n{piece}" if previous else piece
+        _PENDING[session_id] = combined[:MAX_CONTEXT_CHARS]
 
 
 def _drain(session_id: str) -> str:
