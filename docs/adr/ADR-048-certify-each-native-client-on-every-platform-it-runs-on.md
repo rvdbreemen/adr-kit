@@ -14,6 +14,7 @@ related:
   - "ADR-039"
   - "ADR-044"
   - "ADR-050"
+  - "ADR-051"
 topics:
   - "native certification"
   - "release evidence"

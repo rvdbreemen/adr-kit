@@ -11,6 +11,7 @@ supersedes: []
 superseded_by: null
 related:
   - "ADR-036"
+  - "ADR-051"
 topics:
   - "llm judge"
   - "model selection"

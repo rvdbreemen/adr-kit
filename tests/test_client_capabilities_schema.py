@@ -9,6 +9,7 @@ CLIENT_IDS = {
     "claude-code-cli",
     "codex-cli",
     "github-copilot-cli",
+    "hermes-cli",
 }
 OUTCOMES = {
     "workflow-discovery",
@@ -42,12 +43,12 @@ def test_schema_is_versioned_and_rejects_unknown_top_level_fields():
     }
 
 
-def test_schema_permits_exactly_the_three_task_40_clients():
+def test_schema_permits_exactly_the_certified_native_clients():
     schema = _schema()
     clients = schema["properties"]["clients"]
     client_ids = set(schema["$defs"]["client"]["properties"]["id"]["enum"])
 
-    assert clients["minItems"] == clients["maxItems"] == 3
+    assert clients["minItems"] == clients["maxItems"] == 4
     assert client_ids == CLIENT_IDS
     assert set(
         schema["properties"]["program_scope"]["properties"][

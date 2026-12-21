@@ -39,6 +39,12 @@
       "label": "npm name-holder package"
     },
     {
+      "path": "hermes/plugin.yaml",
+      "kind": "regex",
+      "pattern": "(?m)^(version: )(\\d+\\.\\d+\\.\\d+)(\\s*)$",
+      "label": "Hermes plugin manifest"
+    },
+    {
       "path": ".claude-plugin/marketplace.json",
       "kind": "json",
       "pointer": "/plugins/0/version",

@@ -47,6 +47,7 @@ CLIENT_BINARIES = {
     "claude-code-cli": "claude",
     "codex-cli": "codex",
     "github-copilot-cli": "copilot",
+    "hermes-cli": "hermes",
 }
 
 #: Only Claude Code documents a machine-readable hook-event stream today. The

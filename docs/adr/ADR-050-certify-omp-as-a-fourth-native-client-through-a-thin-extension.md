@@ -15,6 +15,7 @@ related:
   - "ADR-039"
   - "ADR-048"
   - "ADR-049"
+  - "ADR-051"
 topics:
   - "OMP"
   - "oh-my-pi"

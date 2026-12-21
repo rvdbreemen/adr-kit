@@ -2832,6 +2832,80 @@
         "supersedes": [],
         "superseded_by": null
       }
+    },
+    {
+      "id": "ADR-051",
+      "title": "Certify Hermes as a Fifth Native Client Through a Thin Plugin",
+      "path": "ADR-051-certify-hermes-as-a-fifth-native-client-through-a-plugin.md",
+      "format": "madr",
+      "status": "Accepted",
+      "date": "2026-12-21",
+      "decision_summary": "Chosen option: certify Hermes as a fifth native client, carried by a thin plugin, because the maintainer wants Hermes...",
+      "topics": [
+        "client certification",
+        "fifth certified client",
+        "Hermes",
+        "lifecycle hooks",
+        "native plugin"
+      ],
+      "aliases": [
+        "fifth certified client",
+        "Hermes adapter",
+        "Hermes plugin",
+        "hermes-cli"
+      ],
+      "components": [
+        "client capability registry",
+        "Hermes plugin bridge"
+      ],
+      "symbols": [
+        "clients/capabilities.json",
+        "hermes/__init__.py",
+        "hermes/plugin.yaml",
+        "HOST_COMMANDS"
+      ],
+      "context_scope": "selective",
+      "decision_contract": {
+        "must": [
+          "Keep hermes/ separate from the generated codex/ and copilot/ trees and from opencode/ and omp/.",
+          "Delegate every ADR operation to hooks/adr-hook.py, bin/adr-mcp and the other Python engines.",
+          "Resolve the session workspace through ctx.sessioncwd(), never the gateway process's own cwd.",
+          "Catch every fault and bound every hook's input, output and runtime, so a callback never blocks a tool call except on the guard's explicit deny.",
+          "Name the host as hermes-cli in every hook subprocess, and keep the hermes-cli host command free of a model flag (ADR-043).",
+          "Meet ADR-010's outcome contract for hermes-cli: register it in clients/capabilities.json, the schemas, the installer, adr-doctor, the support matrix and the release gate.",
+          "Declare hermes-deferred-tool-context as an edit-governance degradation with its reason, user effect and backstop, and map plan exit, subagent and compaction context as no native event.",
+          "Claim Hermes certification only per platform where a passing native record exists (ADR-048)."
+        ],
+        "must_not": [
+          "Implement ADR retrieval, judging or MCP in the plugin.",
+          "Forward a whole tool input, such as a written file's content, to the hook; only the paths an edit touches are sent.",
+          "Block an edit to deliver pre-edit context earlier.",
+          "Claim Hermes is certified before its native record passes."
+        ],
+        "exceptions": [
+          "The plugin reuses the Claude-shaped hook envelope internally, as the OpenCode plugin and OMP extension do (ADR-039, ADR-050), and names its own host through ADRKITHOSTCLIENT.",
+          "The pull-request guard may block a Hermes terminal call on an explicit permissionDecision: deny.",
+          "Until v0.62.0 lands the registry work, Hermes ships as a native but not yet certified client."
+        ],
+        "verification": [
+          "tests/testhermesplugin.py",
+          "tests/certification/hermes/windows-native.json (from v0.62.0)",
+          "python scripts/build-client-adapters.py --check",
+          "hermes plugins doctor",
+          "python -m pytest -q"
+        ]
+      },
+      "scope": {
+        "path_globs": []
+      },
+      "metadata": {
+        "binding": false,
+        "gate": null,
+        "documents_shipped": false,
+        "verified_in": [],
+        "supersedes": [],
+        "superseded_by": null
+      }
     }
   ],
   "relationships": [
@@ -2904,6 +2978,12 @@
     {
       "source": "ADR-004",
       "target": "ADR-046",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-004",
+      "target": "ADR-051",
       "type": "related",
       "resolved": true
     },
@@ -3096,6 +3176,12 @@
     {
       "source": "ADR-010",
       "target": "ADR-050",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-010",
+      "target": "ADR-051",
       "type": "related",
       "resolved": true
     },
@@ -3910,6 +3996,12 @@
       "resolved": true
     },
     {
+      "source": "ADR-039",
+      "target": "ADR-051",
+      "type": "related",
+      "resolved": true
+    },
+    {
       "source": "ADR-040",
       "target": "ADR-011",
       "type": "related",
@@ -4008,6 +4100,12 @@
     {
       "source": "ADR-043",
       "target": "ADR-036",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-043",
+      "target": "ADR-051",
       "type": "related",
       "resolved": true
     },
@@ -4150,6 +4248,12 @@
       "resolved": true
     },
     {
+      "source": "ADR-048",
+      "target": "ADR-051",
+      "type": "related",
+      "resolved": true
+    },
+    {
       "source": "ADR-049",
       "target": "ADR-021",
       "type": "related",
@@ -4188,6 +4292,12 @@
     {
       "source": "ADR-049",
       "target": "ADR-050",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-049",
+      "target": "ADR-051",
       "type": "related",
       "resolved": true
     },
@@ -4236,6 +4346,54 @@
     {
       "source": "ADR-050",
       "target": "ADR-049",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-050",
+      "target": "ADR-051",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-051",
+      "target": "ADR-004",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-051",
+      "target": "ADR-010",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-051",
+      "target": "ADR-039",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-051",
+      "target": "ADR-043",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-051",
+      "target": "ADR-048",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-051",
+      "target": "ADR-049",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-051",
+      "target": "ADR-050",
       "type": "related",
       "resolved": true
     }

@@ -45,6 +45,7 @@ HOOK_EVENTS = {
         "PreCompact",
     },
     "copilot": {"sessionStart", "userPromptSubmitted", "postToolUse"},
+    "hermes": {"pre_llm_call", "pre_tool_call", "post_tool_call"},
 }
 
 
@@ -145,7 +146,52 @@ def check_mcp_launcher(
     )
 
 
+def _hermes_plugin_check(client: str) -> dict[str, Any]:
+    """Hermes registers ADR Kit as a user plugin under $HERMES_HOME/plugins."""
+    import os
+
+    home = os.environ.get("HERMES_HOME")
+    if home:
+        hermes_home = Path(home).expanduser()
+    elif os.name == "nt":
+        hermes_home = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "hermes"
+    else:
+        hermes_home = Path.home() / ".hermes"
+    target = hermes_home / "plugins" / "adr-kit"
+    manifest = target / "plugin.yaml"
+    pointer = target / "adr-kit-root.txt"
+    if not manifest.is_file() or not (target / "__init__.py").is_file():
+        return check(
+            "hook-package", client=client, status="stale", required=False,
+            summary=f"Hermes plugin not installed at {target}",
+            actions=[{"detail": "Run scripts/install-agent-envs.py --clients hermes."}],
+        )
+    try:
+        text = manifest.read_text(encoding="utf-8")
+        runtime = Path(pointer.read_text(encoding="utf-8").strip())
+    except (OSError, UnicodeError) as exc:
+        return check(
+            "hook-package", client=client, status="failed", required=False,
+            summary=f"Hermes plugin is unreadable at {target}: {exc}",
+            actions=[{"detail": "Run scripts/install-agent-envs.py --clients hermes."}],
+        )
+    if "name: adr-kit" not in text or not (runtime / "hooks" / "adr-hook.py").is_file():
+        return check(
+            "hook-package", client=client, status="stale", required=False,
+            summary="Hermes plugin manifest or recorded runtime root is stale",
+            evidence=[{"plugin": str(target), "runtime": str(runtime)}],
+            actions=[{"detail": "Run scripts/install-agent-envs.py --clients hermes."}],
+        )
+    return check(
+        "hook-package", client=client, status="healthy", required=False,
+        summary="Hermes plugin bridge present with a resolvable runtime root",
+        evidence=[{"plugin": str(target), "runtime": str(runtime)}],
+    )
+
+
 def check_hook_package(plugin_root: Path, client: str) -> dict[str, Any]:
+    if client == "hermes":
+        return _hermes_plugin_check(client)
     root = client_root(plugin_root, client)
     if root is None:
         return check(

@@ -157,6 +157,7 @@ def detailed_detection(
             "claude": "CLAUDE_CONFIG_DIR",
             "codex": "CODEX_HOME",
             "copilot": "COPILOT_HOME",
+            "hermes": "HERMES_HOME",
         }[name]
         marker = current[1] if current else {}
         source = marker.get("source") if isinstance(marker.get("source"), str) else None

@@ -23,7 +23,8 @@
       "clients": {
         "claude-code-cli": "SessionStart",
         "codex-cli": "SessionStart",
-        "github-copilot-cli": "sessionStart"
+        "github-copilot-cli": "sessionStart",
+        "hermes-cli": "pre_llm_call"
       }
     },
     {
@@ -41,7 +42,8 @@
       "clients": {
         "claude-code-cli": "UserPromptSubmit",
         "codex-cli": "UserPromptSubmit",
-        "github-copilot-cli": "userPromptSubmitted"
+        "github-copilot-cli": "userPromptSubmitted",
+        "hermes-cli": "pre_llm_call"
       }
     },
     {
@@ -58,7 +60,8 @@
       "clients": {
         "claude-code-cli": "PreToolUse",
         "codex-cli": "PreToolUse",
-        "github-copilot-cli": null
+        "github-copilot-cli": null,
+        "hermes-cli": "pre_tool_call"
       }
     },
     {
@@ -75,7 +78,8 @@
       "clients": {
         "claude-code-cli": "PostToolUse",
         "codex-cli": "PostToolUse",
-        "github-copilot-cli": "postToolUse"
+        "github-copilot-cli": "postToolUse",
+        "hermes-cli": "post_tool_call"
       }
     },
     {
@@ -92,7 +96,8 @@
       "clients": {
         "claude-code-cli": "PreToolUse",
         "codex-cli": null,
-        "github-copilot-cli": null
+        "github-copilot-cli": null,
+        "hermes-cli": null
       }
     },
     {
@@ -112,7 +117,8 @@
       "clients": {
         "claude-code-cli": "PreToolUse",
         "codex-cli": "PreToolUse",
-        "github-copilot-cli": null
+        "github-copilot-cli": null,
+        "hermes-cli": "pre_tool_call"
       },
       "runner_timeout_sec": 5
     },
@@ -130,7 +136,8 @@
       "clients": {
         "claude-code-cli": "SubagentStart",
         "codex-cli": "SubagentStart",
-        "github-copilot-cli": null
+        "github-copilot-cli": null,
+        "hermes-cli": null
       }
     },
     {
@@ -147,7 +154,8 @@
       "clients": {
         "claude-code-cli": "PreCompact",
         "codex-cli": "PreCompact",
-        "github-copilot-cli": null
+        "github-copilot-cli": null,
+        "hermes-cli": null
       }
     }
   ]

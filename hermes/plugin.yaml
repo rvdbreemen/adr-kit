@@ -1,0 +1,18 @@
+name: adr-kit
+label: ADR Kit
+kind: standalone
+version: 0.61.1
+author: Robert van den Breemen
+homepage: https://github.com/rvdbreemen/adr-kit
+description: >
+  Bridges Hermes plugin hooks to the ADR Kit engines: retrieval-ranked ADR
+  context on every turn (pre_llm_call), the PR-create guard and the edit-tier
+  ADR context on tool calls (pre_tool_call), and the post-edit ADR backstop
+  (post_tool_call). Deterministic, model-free, fail-open; the pre-commit hook
+  and CI stay the enforcement floor. ADR-051.
+requires_hermes: ">=0.22.5"
+provides_tools: []
+provides_hooks:
+  - pre_llm_call
+  - pre_tool_call
+  - post_tool_call

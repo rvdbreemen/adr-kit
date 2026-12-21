@@ -365,6 +365,7 @@ LABELS = {
     "claude-code-cli": "Claude Code CLI",
     "codex-cli": "Codex CLI",
     "github-copilot-cli": "GitHub Copilot CLI",
+    "hermes-cli": "Hermes",
 }
 
 
