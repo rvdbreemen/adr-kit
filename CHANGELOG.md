@@ -6,6 +6,16 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ### Added
 
+- Native [Hermes](docs/clients/hermes.md) support (ADR-051, TASK-254): the
+  `hermes/` Python plugin bridges Hermes' `pre_llm_call`, `pre_tool_call` and
+  `post_tool_call` hooks to `hooks/adr-hook.py`, registers the 17 skills via
+  `ctx.register_skill` and the runtime root via `ctx.register_session_env`,
+  and the installer copies the plugin to `$HERMES_HOME/plugins/adr-kit`,
+  enables it with `hermes plugins enable` and registers the MCP server. The
+  registry, simulated evidence, support matrix, installer and `adr-doctor`
+  know `hermes-cli`; the native Hermes record and v0.62.0 close the
+  certification. Declared degradations: deferred tool context and missing
+  plan-exit, subagent and pre-compact moments.
 - `@rvdbreemen/adr-kit` is held as a name-holder package under `npm/adr-kit/`
   (package.json, README, LICENSE; no code) so the scoped npm name cannot be
   taken by another project. Its version is a registered release site. First

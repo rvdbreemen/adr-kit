@@ -26,7 +26,7 @@ edited, every commit is checked against declarative rules with `file:line`
 citations, and a guardian watches for decisions that have drifted out of date.
 One toolkit covers the whole lifecycle (capture, enforce, maintain, retire)
 across Claude Code, OpenAI Codex, the standalone GitHub Copilot CLI, OpenCode,
-and OMP (oh-my-pi); see [Supported clients](#supported-clients).
+OMP (oh-my-pi), and Hermes Agent; see [Supported clients](#supported-clients).
 
 **For the agent, it removes the guessing.** Instead of reading every ADR, or
 none, it queries a generated index and gets a ranked, explained shortlist for
@@ -151,6 +151,7 @@ delivered and how much of it is certified:
 | GitHub Copilot CLI (standalone) | Certified | `install-agent-envs.py` or `copilot plugin install` | Session, prompt, post-edit | [docs/clients/copilot.md](docs/clients/copilot.md) |
 | OpenCode | Native package, not certified | `opencode.json` plugin entry | Prompt, edit, shell, compaction | [docs/clients/opencode.md](docs/clients/opencode.md) |
 | OMP (oh-my-pi) | Native extension; certification in progress (v0.62.0) | `omp plugin install` from this marketplace | Session, prompt, edit, shell, subagent, compaction | [docs/clients/omp.md](docs/clients/omp.md) |
+| Hermes Agent | Native plugin; certification in progress (v0.62.0) | `install-agent-envs.py --clients hermes` | Session, prompt, edit, shell, post-edit | [docs/clients/hermes.md](docs/clients/hermes.md) |
 | Any other MCP or Agent Skills client | Portable fallback | Manual: MCP server, skills, project guidance | None | [INSTALL.md](INSTALL.md#portable-fallback) |
 
 **Certified** means the client is in `clients/capabilities.json`, the
