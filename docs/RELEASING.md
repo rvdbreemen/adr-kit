@@ -388,15 +388,17 @@ any time:
 python scripts/check-branch-sync.py
 ```
 
-### 5. Optional: three-client native certification
+### 5. Optional: native certification
 
 `.github/workflows/release-candidate.yml` (manual `workflow_dispatch`) certifies a
-candidate SHA against redacted native Windows evidence for all three clients. Run
-it when the release needs the certified-support artifact; it validates and uploads
-evidence but does not publish.
+candidate SHA against redacted native Windows evidence for every registered
+certified client (`tests/certification/<client>/windows-native.json`). Run it
+when the release needs the certified-support artifact; it validates and uploads
+evidence but does not publish. How to add or certify a client, phase by phase,
+is in [CERTIFYING-A-CLIENT.md](CERTIFYING-A-CLIENT.md).
 
 The OpenCode package has a separate focused smoke contract. It is not included
-in this three-client certification gate; run
+in this certification gate; run
 `python -m pytest -q tests/test_opencode_package.py tests/test_opencode_plugin.py`
 on a machine with Bun when OpenCode package or API behavior changes.
 
