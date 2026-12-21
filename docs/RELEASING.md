@@ -330,6 +330,27 @@ distinguishes a version still staged, which is normal, from one that is
 published while `latest` names another release, which is the fault above and
 exits non-zero.
 
+### 3b. Name-holder package `@rvdbreemen/adr-kit`
+
+`npm/adr-kit/` holds the scoped name `@rvdbreemen/adr-kit` with a package.json,
+README and LICENSE and no code. It is not published by the release workflow and
+the release driver does not stage it. Its version is a registered site in
+`packaging/version-sites.json` so the bump and the release gate keep it aligned
+with the other manifests.
+
+The first publication is a manual bootstrap by the maintainer with 2FA, for
+the same reason as 3a: Trusted Publishers and staged publishing require the
+package to exist first.
+
+```bash
+cd npm/adr-kit
+npm publish --access public
+```
+
+After that bootstrap, a Trusted Publisher can be configured for this package
+exactly like `@rvdbreemen/adr-kit-opencode` (see 3a), if it should ever be
+staged automatically.
+
 ### 4. Merge the release back into `dev`
 
 **Do not skip this, and do not leave it for later.** Releases land on `main`, but

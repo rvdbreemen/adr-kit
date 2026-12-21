@@ -4,6 +4,13 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `@rvdbreemen/adr-kit` is held as a name-holder package under `npm/adr-kit/`
+  (package.json, README, LICENSE; no code) so the scoped npm name cannot be
+  taken by another project. Its version is a registered release site. First
+  publication is a manual 2FA bootstrap; see `docs/RELEASING.md` 3b (TASK-253).
+
 ### Documentation
 
 - `INSTALL-AGENT.md` and `TROUBLESHOOTING.md` warn that the npm package

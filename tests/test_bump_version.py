@@ -47,6 +47,11 @@ OPENCODE_PACKAGE = {
     "version": "0.30.0",
     "description": "x",
 }
+NPM_HOLDER_PACKAGE = {
+    "name": "@rvdbreemen/adr-kit",
+    "version": "0.30.0",
+    "description": "x",
+}
 MARKETPLACE = {"plugins": [{"name": "adr-kit", "version": "0.30.0"}]}
 CHANGELOG = (
     "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- thing.\n\n"
@@ -135,6 +140,10 @@ def _make_tree(tmp_path: Path) -> Path:
     (root / "README.md").write_text(README, encoding="utf-8")
     (root / "package.json").write_text(
         json.dumps(OPENCODE_PACKAGE, indent=2) + "\n", encoding="utf-8"
+    )
+    (root / "npm" / "adr-kit").mkdir(parents=True)
+    (root / "npm" / "adr-kit" / "package.json").write_text(
+        json.dumps(NPM_HOLDER_PACKAGE, indent=2) + "\n", encoding="utf-8"
     )
     (root / ".claude-plugin" / "plugin.json").write_text(
         json.dumps(PLUGIN, indent=2) + "\n", encoding="utf-8"
