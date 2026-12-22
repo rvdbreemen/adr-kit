@@ -64,6 +64,7 @@ from adr_format import (
 from adr_schema import (
     DATE_RE,
     VALID_STATUSES,
+    FrontmatterError,
     migrate_text,
     parse_frontmatter,
     render_frontmatter,
@@ -1117,16 +1118,22 @@ def command_relate(args) -> List[str]:
     # Status History it first invented one, with a "recovered" entry (TASK-243).
     # With no history entry there is no actor to sign, so no signer is resolved.
     changes: List[Tuple[Path, str]] = []
-    for path, data, body in (
-        (left_path, left_data, left_body),
-        (right_path, right_data, right_body),
+    for path, data, body, changed in (
+        (left_path, left_data, left_body, left_changed),
+        (right_path, right_data, right_body, right_changed),
     ):
+        if not changed:
+            continue
         source = path.read_text(encoding="utf-8")
         if split_frontmatter(source)[0] is None:
             # A legacy record gets its first frontmatter; there is none to keep.
             changes.append((path, render_frontmatter(data) + body))
         else:
-            changes.append((path, replace_related(source, data.get("related") or [])))
+            try:
+                updated = replace_related(source, data.get("related") or [])
+            except FrontmatterError as exc:
+                raise AdrLifecycleError(f"{path}: {exc}") from exc
+            changes.append((path, updated))
     _commit_lifecycle_changes(adr_dir, changes)
     joiner = "no longer related to" if args.remove else "related to"
     return [

@@ -541,6 +541,9 @@ _ADOPTION_MARKERS = (
     ".claude/adr-kit-guide.md",
     ".agents/adr-kit-guide.md",
 )
+_KIT_HISTORY = re.compile(rb"^\s*changed_via:\s*[\"']?adr-kit\b", re.MULTILINE)
+_ADOPTION_MAX_ADRS = 5
+_ADOPTION_HEAD_BYTES = 8 * 1024
 
 
 def _uses_adr_kit(workspace: Path, adr_dir: Path) -> bool:
@@ -554,12 +557,24 @@ def _uses_adr_kit(workspace: Path, adr_dir: Path) -> bool:
     markers += [adr_dir / "ADR-INDEX.md", adr_dir / ".adr-kit.json"]
     if any(path.is_file() for path in markers):
         return True
-    from adr_index_core import BEGIN
+    from adr_index_core import BEGIN, discover_adr_files
 
     try:
-        return BEGIN in (adr_dir / "README.md").read_text(encoding="utf-8")
+        if BEGIN in (adr_dir / "README.md").read_text(encoding="utf-8"):
+            return True
     except (OSError, UnicodeError):
-        return False
+        pass
+    # An agent that wrote the project's first ADR from the kit's template has not
+    # run the indexer yet. Its status history names the kit. Newest few only: this
+    # runs on every event of a project that does not use the kit.
+    for path in discover_adr_files(adr_dir)[-_ADOPTION_MAX_ADRS:]:
+        try:
+            with path.open("rb") as stream:
+                if _KIT_HISTORY.search(stream.read(_ADOPTION_HEAD_BYTES)):
+                    return True
+        except OSError:
+            continue
+    return False
 
 
 def _stale_index_dir(workspace: Path) -> Path | None:

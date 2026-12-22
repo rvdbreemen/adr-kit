@@ -252,6 +252,69 @@ def test_relate_changes_only_the_related_lines(tmp_path, newline):
     assert {path: path.read_bytes() for path in (one, two)} == before
 
 
+def _with_related(path: Path, block: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    path.write_bytes(text.replace("superseded_by: null\n", "superseded_by: null\n" + block, 1).encode("utf-8"))
+
+
+def test_relate_keeps_comments_between_the_related_items(tmp_path):
+    adr_dir = _adr_dir(tmp_path)
+    one = _seed(adr_dir, 1)
+    for num in (2, 3, 4):
+        _seed(adr_dir, num)
+    block = 'related:\n  # why three\n  - "ADR-003"\n\n  # why four\n  - "ADR-004"\n# about binding\n'
+    _with_related(one, block)
+    before = one.read_bytes()
+
+    result = run_relate(adr_dir, "ADR-001", "--to", "ADR-002")
+
+    assert result.returncode == 0, result.stderr
+    added = b'  - "ADR-002"\n'
+    assert one.read_bytes().count(added) == 1
+    assert one.read_bytes().replace(added, b"") == before
+
+
+def test_relate_finds_an_indented_related_key(tmp_path):
+    adr_dir = _adr_dir(tmp_path)
+    one = _seed(adr_dir, 1)
+    _seed(adr_dir, 2), _seed(adr_dir, 3)
+    _with_related(one, '  related:\n    - "ADR-003"\n')
+
+    result = run_relate(adr_dir, "ADR-001", "--to", "ADR-002")
+
+    assert result.returncode == 0, result.stderr
+    text = one.read_text(encoding="utf-8")
+    assert '  related:\n    - "ADR-003"\n    - "ADR-002"\n' in text
+    assert text.count("related:") == 1
+
+
+def test_relate_refuses_a_related_key_that_occurs_twice(tmp_path):
+    adr_dir = _adr_dir(tmp_path)
+    one, two = _seed(adr_dir, 1), _seed(adr_dir, 2)
+    _seed(adr_dir, 3)
+    _with_related(one, 'related:\n  - "ADR-003"\nrelated:\n  - "ADR-003"\n')
+    before = {path: path.read_bytes() for path in (one, two)}
+
+    result = run_relate(adr_dir, "ADR-001", "--to", "ADR-002")
+
+    assert result.returncode != 0
+    assert "declared twice" in result.stderr
+    assert {path: path.read_bytes() for path in (one, two)} == before
+
+
+def test_relate_reads_frontmatter_behind_a_bom(tmp_path):
+    adr_dir = _adr_dir(tmp_path)
+    one = _seed(adr_dir, 1)
+    _seed(adr_dir, 2)
+    one.write_bytes(b"\xef\xbb\xbf" + one.read_bytes())
+    before = one.read_bytes()
+
+    result = run_relate(adr_dir, "ADR-001", "--to", "ADR-002")
+
+    assert result.returncode == 0, result.stderr
+    assert one.read_bytes().replace(b'related:\n  - "ADR-002"\n', b"") == before
+
+
 def test_relate_help_does_not_claim_a_signer_is_needed():
     result = subprocess.run(
         [sys.executable, str(ADR), "relate", "--help"], capture_output=True, text=True,

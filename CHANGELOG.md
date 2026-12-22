@@ -29,7 +29,7 @@ All notable changes to `adr-kit` are documented in this file. The format follows
   created `ADR-INDEX.json` and `ADR-INDEX.md` and added an index block to
   `README.md`. A missing index is now repaired only where the project shows it
   uses the kit: an `ADR-INDEX.md`, an `.adr-kit.json`, an installed ADR guide,
-  or an index block in the ADR README. If v0.61.1 left these files in a project
+  an index block in the ADR README, or an ADR written from the kit's template. If v0.61.1 left these files in a project
   that does not want them, delete both index files and the block between the
   `adr-kit-index` comments (TASK-256).
 - The Codex hooks on Windows no longer start a second PowerShell for every
@@ -39,7 +39,9 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 - `bin/adr relate` changes only the `related` lines of a record that has
   frontmatter. It re-rendered the whole block, which dropped comments and
   turned an inline list such as `tags: [a, b]` into a string, contrary to the
-  v0.61.1 notes. Its `--help` no longer says it refuses without a signer
+  v0.61.1 notes. Comments between the items stay, a `related` key that occurs
+  twice is refused, and a record that starts with a byte order mark no longer
+  gets a second frontmatter block. Its `--help` no longer says it refuses without a signer
   (TASK-258).
 - `adr-doctor` reports every project `bin/` copy of an ADR Kit script that
   differs from the bundled one, not only `adr-lint`. The check is now called

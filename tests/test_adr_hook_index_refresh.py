@@ -264,6 +264,23 @@ def test_each_adoption_marker_allows_a_missing_index_to_be_repaired(tmp_path, ma
     assert "ADR-001" in (adr_dir / "ADR-INDEX.json").read_text(encoding="utf-8")
 
 
+def test_a_first_adr_written_from_the_kit_template_is_adoption(tmp_path):
+    """ADR-021's common case, on the project's first record: no index exists yet."""
+    adr_dir = tmp_path / "docs" / "adr"
+    adr_dir.mkdir(parents=True)
+    history = (
+        "## Status History\n\n```yaml\nstatus_history:\n  - date: 2026-08-05\n"
+        "    status: Accepted\n    changed_via: adr-kit\n```\n\n"
+    )
+    (adr_dir / "ADR-001-use-postgres.md").write_text(
+        _ADR.replace("## Context and", history + "## Context and", 1), encoding="utf-8"
+    )
+
+    assert "stale" in CORE.refresh_index(tmp_path, "PreToolUse")
+    assert CORE.refresh_index(tmp_path, "SessionStart") == ""
+    assert "ADR-001" in (adr_dir / "ADR-INDEX.json").read_text(encoding="utf-8")
+
+
 def test_an_empty_adr_directory_does_not_trigger_index_recovery(tmp_path):
     adr_dir = tmp_path / "docs" / "adr"
     adr_dir.mkdir(parents=True)
