@@ -306,7 +306,7 @@ def test_relate_reads_frontmatter_behind_a_bom(tmp_path):
     adr_dir = _adr_dir(tmp_path)
     one = _seed(adr_dir, 1)
     _seed(adr_dir, 2)
-    one.write_bytes(b"\xef\xbb\xbf" + one.read_bytes())
+    one.write_bytes(b"\xef\xbb\xbf" + one.read_bytes().replace(b"\r\n", b"\n"))
     before = one.read_bytes()
 
     result = run_relate(adr_dir, "ADR-001", "--to", "ADR-002")
