@@ -1,7 +1,7 @@
 ---
 id: "ADR-052"
 title: "Release client certification when its evidence passes, not at a fixed version"
-status: "Proposed"
+status: "Accepted"
 date: "2026-12-22"
 binding: false
 gate: null
@@ -13,7 +13,6 @@ related:
   - "ADR-048"
   - "ADR-050"
   - "ADR-051"
-format: "madr"
 topics:
   - "client certification"
   - "release versioning"
@@ -24,6 +23,7 @@ components:
   - "release process"
 symbols: []
 context_scope: "selective"
+format: "madr"
 ---
 
 <!-- markdownlint-disable MD025 -->
@@ -32,7 +32,7 @@ context_scope: "selective"
 
 ## Status
 
-Proposed, 2026-12-22.
+Accepted, 2026-12-22.
 
 ## Status History
 
@@ -43,6 +43,11 @@ status_history:
     changed_by: "User: Claude"
     reason: Initial proposal
     changed_via: adr-kit
+  - date: 2026-12-22
+    status: Accepted
+    changed_by: "User: Robert van den Breemen"
+    reason: The maintainer chose to release v0.62.0 before OMP and Hermes certification and accepted this record on 2026-12-22
+    changed_via: adr-kit lifecycle
 ```
 
 ## Context and Problem Statement

@@ -2912,7 +2912,7 @@
       "title": "Release client certification when its evidence passes, not at a fixed version",
       "path": "ADR-052-release-client-certification-when-its-evidence-passes-not-at-a-fixed-version.md",
       "format": "madr",
-      "status": "Proposed",
+      "status": "Accepted",
       "date": "2026-12-22",
       "decision_summary": "Chosen option: release v0.62.0 now and tie certification to evidence, not to a version, because the fix reaches users...",
       "topics": [
