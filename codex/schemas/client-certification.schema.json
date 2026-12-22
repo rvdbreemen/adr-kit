@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/rvdbreemen/adr-kit/schemas/client-certification.schema.json",
-  "title": "ADR Kit three-client certification evidence",
+  "title": "ADR Kit native-client certification evidence",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "candidate_commit", "contract_date", "records"],
@@ -11,8 +11,8 @@
     "contract_date": {"type": "string", "format": "date"},
     "records": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
+      "minItems": 4,
+      "maxItems": 4,
       "items": {"$ref": "#/$defs/record"}
     }
   },
@@ -55,7 +55,7 @@
         "inventory", "dependencies", "release_policy", "source_links", "evidence_links"
       ],
       "properties": {
-        "client": {"enum": ["claude-code-cli", "codex-cli", "github-copilot-cli"]},
+        "client": {"enum": ["claude-code-cli", "codex-cli", "github-copilot-cli", "hermes-cli"]},
         "client_version": {"type": "string"},
         "adr_kit_version": {"type": "string"},
         "surface": {"const": "cli"},

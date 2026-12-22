@@ -50,10 +50,10 @@ def test_simulated_bundle_passes_pr_gate_but_not_native_release_gate():
     value = passing()
     assert errors(value) == []
     release_errors = errors(value, release=True)
-    assert len(release_errors) == 7
+    assert len(release_errors) == 9
     assert any("real commit hash" in item for item in release_errors)
-    assert sum("native release-candidate evidence missing" in item for item in release_errors) == 3
-    assert sum("clean commit-bound artifact hash missing" in item for item in release_errors) == 3
+    assert sum("native release-candidate evidence missing" in item for item in release_errors) == 4
+    assert sum("clean commit-bound artifact hash missing" in item for item in release_errors) == 4
 
 
 def test_failing_fixture_and_missing_client_are_rejected():
@@ -63,7 +63,7 @@ def test_failing_fixture_and_missing_client_are_rejected():
     assert CERTIFY.validate(failed, "simulated-fail", False, 36500)
     value = passing()
     value["records"].pop()
-    assert "exactly the three clients" in "\n".join(errors(value))
+    assert "records must contain exactly the native clients" in "\n".join(errors(value))
 
 
 def test_candidate_freshness_and_windows_identity_are_binding():
@@ -162,7 +162,7 @@ def test_public_generator_entrypoint_validates_and_renders_support_matrix(tmp_pa
     assert result.returncode == 0, result.stdout + result.stderr
     assert json.loads(result.stdout)["passed"] is True
     text = output.read_text(encoding="utf-8")
-    assert text.count("| CLI |") == 3
+    assert text.count("| CLI |") == 4
     assert "simulated only" in text
     assert subprocess.run([*command, "--check"]).returncode == 0
 
@@ -248,35 +248,99 @@ def test_failing_evidence_never_writes_support_claims(tmp_path):
     assert not output.exists()
 
 
+OBSERVATION_DIRECTORIES = {
+    "claude-code-cli": "claude",
+    "codex-cli": "codex",
+    "github-copilot-cli": "copilot",
+    "hermes-cli": "hermes",
+}
+
+# Hermes has no retained native observation yet (TASK-254: the shared Windows
+# capture is still open). These tests exercise the assembler, so they build a
+# Hermes observation in tmp_path from the simulated template and the shared
+# artifact hash of the copied observations; it never enters the repository.
+_HERMES_LIFECYCLE = (
+    "install", "list", "disable", "enable", "no_op_update", "uninstall", "reinstall",
+)
+
+
+def _hermes_observation(template: dict, candidate: str, artifact: str) -> dict:
+    return {
+        "schema_version": 1,
+        "client": "hermes-cli",
+        "contract_date": dt.date.today().isoformat(),
+        "client_version": "Hermes Agent v1.0.8",
+        "adr_kit_version": "0.61.1",
+        "source_commit": candidate,
+        "working_tree_clean": True,
+        "release_eligible": True,
+        "prepared_payload_sha256": artifact,
+        "official_contract": {
+            "url": "https://hermesagent.com/docs/developer-guide/plugins"
+        },
+        "environment": "windows-hermes-1.0.8",
+        "native_lifecycle": {action: True for action in _HERMES_LIFECYCLE},
+        "evidence_links": ["tests/test_client_certification.py#hermes-cli fixture"],
+        "degradations": [
+            "hermes-deferred-tool-context",
+            "hermes-missing-lifecycle-moments",
+        ],
+        "platforms": {
+            "windows": {"status": "pass"},
+            "macos": {"status": "not-run", "reason": "windows reference platform"},
+            "linux": {"status": "not-run", "reason": "windows reference platform"},
+        },
+        "latency_evidence": {
+            "hooks": {
+                "method_id": "adr-kit-hook-latency-v1",
+                "samples": 30,
+                "all_targets_met": True,
+            }
+        },
+        "certification": {
+            key: copy.deepcopy(template[key])
+            for key in (
+                "required_outcomes",
+                "fixtures",
+                "native_smoke",
+                "lifecycle_preservation",
+                "native_optimization",
+                "release_policy",
+            )
+        },
+    }
+
+
 def _native_observations(tmp_path: Path, *, candidate: str) -> Path:
     evidence_root = tmp_path / "native"
     templates = {item["client"]: item for item in passing()["records"]}
-    paths = {
-        "claude-code-cli": "claude",
-        "codex-cli": "codex",
-        "github-copilot-cli": "copilot",
-    }
-    for client, directory in paths.items():
-        source = ROOT / "tests" / "certification" / directory / "windows-native.json"
-        observation = json.loads(source.read_text(encoding="utf-8"))
+    artifact = None
+    for client, directory in OBSERVATION_DIRECTORIES.items():
         template = templates[client]
-        observation.update({
-            "source_commit": candidate,
-            "working_tree_clean": True,
-            "release_eligible": True,
-            "contract_date": dt.date.today().isoformat(),
-            "certification": {
-                key: copy.deepcopy(template[key])
-                for key in (
-                    "required_outcomes",
-                    "fixtures",
-                    "native_smoke",
-                    "lifecycle_preservation",
-                    "native_optimization",
-                    "release_policy",
-                )
-            },
-        })
+        source = ROOT / "tests" / "certification" / directory / "windows-native.json"
+        if source.is_file():
+            observation = json.loads(source.read_text(encoding="utf-8"))
+            if artifact is None:
+                artifact = observation["prepared_payload_sha256"]
+            observation.update({
+                "source_commit": candidate,
+                "working_tree_clean": True,
+                "release_eligible": True,
+                "contract_date": dt.date.today().isoformat(),
+                "certification": {
+                    key: copy.deepcopy(template[key])
+                    for key in (
+                        "required_outcomes",
+                        "fixtures",
+                        "native_smoke",
+                        "lifecycle_preservation",
+                        "native_optimization",
+                        "release_policy",
+                    )
+                },
+            })
+        else:
+            observation = _hermes_observation(template, candidate, artifact)
         destination = evidence_root / directory / "windows-native.json"
         destination.parent.mkdir(parents=True)
         destination.write_text(json.dumps(observation), encoding="utf-8")

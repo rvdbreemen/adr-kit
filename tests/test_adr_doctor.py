@@ -161,14 +161,34 @@ def test_doctor_reports_vendored_lint_drift_without_rewriting(tmp_path):
 
     code, report = _run_doctor(adr_dir, tmp_path)
     assert code == 0
-    drift = next(check for check in report["checks"] if check["id"] == "vendored-adr-lint")
+    drift = next(check for check in report["checks"] if check["id"] == "vendored-scripts")
     assert drift["status"] == "degraded"
     assert local.read_bytes() == old_source
 
     bundled_source = (REPO_ROOT / "bin" / "adr-lint").read_bytes().replace(b"\r\n", b"\n")
     local.write_bytes(bundled_source.replace(b"\n", b"\r\n"))
     _, report = _run_doctor(adr_dir, tmp_path, "--check")
-    assert all(check["id"] != "vendored-adr-lint" for check in report["checks"])
+    assert all(check["id"] != "vendored-scripts" for check in report["checks"])
+
+
+def test_doctor_names_every_vendored_script_that_drifted(tmp_path):
+    adr_dir = _repo(tmp_path)
+    _write_adr(adr_dir)
+    vendored = tmp_path / "bin"
+    vendored.mkdir()
+    for name in ("adr-judge", "adr-status", "adr_schema.py"):
+        (vendored / name).write_bytes(b"old project copy\n")
+    (vendored / "adr-audit").write_bytes((REPO_ROOT / "bin" / "adr-audit").read_bytes())
+    # Not copies of ours: another tool's `adr`, and a script the kit never shipped.
+    (vendored / "adr").write_bytes(b"#!/bin/sh\n# adr-tools\n")
+    (vendored / "adr-custom").write_bytes(b"mine\n")
+
+    _, report = _run_doctor(adr_dir, tmp_path, "--check")
+
+    drift = next(check for check in report["checks"] if check["id"] == "vendored-scripts")
+    names = [Path(item["project"]).name for item in drift["evidence"]]
+    assert names == ["adr-judge", "adr-status", "adr_schema.py"]
+    assert "adr-judge, adr-status, adr_schema.py" in drift["summary"]
 
 
 def test_doctor_reports_shipped_but_proposed(tmp_path):

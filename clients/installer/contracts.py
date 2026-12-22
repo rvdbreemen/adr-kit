@@ -6,8 +6,8 @@ from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 
-ClientId = Literal["claude", "codex", "copilot"]
-CLIENT_IDS: tuple[ClientId, ...] = ("claude", "codex", "copilot")
+ClientId = Literal["claude", "codex", "copilot", "hermes"]
+CLIENT_IDS: tuple[ClientId, ...] = ("claude", "codex", "copilot", "hermes")
 
 
 @dataclass(frozen=True)
@@ -49,6 +49,15 @@ SPECS = {
             "rvdbreemen-adr-kit-copilot",
             "copilot/plugin.json",
             "copilot plugin",
+            "native-manager-deferred",
+        ),
+        ClientSpec(
+            "hermes",
+            "hermes-cli",
+            "Hermes Agent",
+            "rvdbreemen-adr-kit-hermes",
+            "hermes/plugin.yaml",
+            "hermes plugins",
             "native-manager-deferred",
         ),
     )

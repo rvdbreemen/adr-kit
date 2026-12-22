@@ -4,6 +4,70 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-22
+
+A minor release that brings ADR Kit natively to Hermes Agent and repairs a
+regression from v0.61.1: the session hooks wrote index files into projects that
+never adopted ADR Kit. Upgrade if you run v0.61.1 and work in more than one
+project. Hermes and OMP are native clients with certification in progress; it
+follows in the first release whose native evidence passes (ADR-052).
+
+**Upgrading.** On Windows, start a new Codex session and review the changed ADR
+Kit hooks with `/hooks`. Scripts that read `adr-doctor` output by check id need
+`vendored-scripts` instead of `vendored-adr-lint`. If v0.61.1 left index files
+in a project that does not use ADR Kit, see the first item under Fixed. If
+you installed with `scripts/install-agent-envs.py`, rerun it from the new
+release.
+
+### Added
+
+- Native [Hermes](docs/clients/hermes.md) support (ADR-051, TASK-254): the
+  `hermes/` Python plugin bridges Hermes' `pre_llm_call`, `pre_tool_call` and
+  `post_tool_call` hooks to `hooks/adr-hook.py`, registers the 17 skills via
+  `ctx.register_skill` and the runtime root via `ctx.register_session_env`,
+  and the installer copies the plugin to `$HERMES_HOME/plugins/adr-kit`,
+  enables it with `hermes plugins enable` and registers the MCP server. The
+  registry, simulated evidence, support matrix, installer and `adr-doctor`
+  know `hermes-cli`. Hermes is not certified yet: that waits for a passing
+  native Hermes record (ADR-048). Declared degradations: deferred tool context and missing
+  plan-exit, subagent and pre-compact moments.
+- `@rvdbreemen/adr-kit` is held as a name-holder package under `npm/adr-kit/`
+  (package.json, README, LICENSE; no code) so the scoped npm name cannot be
+  taken by another project. Its version is a registered release site. First
+  publication is a manual 2FA bootstrap; see `docs/RELEASING.md` 3b (TASK-253).
+
+### Fixed
+
+- The session hooks no longer write an ADR index into a project that never
+  adopted ADR Kit. Since v0.61.1 a missing `ADR-INDEX.json` counted as a stale
+  one, so starting a session in any repository with `docs/adr/ADR-*.md` files
+  created `ADR-INDEX.json` and `ADR-INDEX.md` and added an index block to
+  `README.md`. A missing index is now repaired only where the project shows it
+  uses the kit: an `ADR-INDEX.md`, an `.adr-kit.json`, an installed ADR guide,
+  an index block in the ADR README, or an ADR written from the kit's template. If v0.61.1 left these files in a project
+  that does not want them, delete both index files and the block between the
+  `adr-kit-index` comments (TASK-256).
+- The Codex hooks on Windows no longer start a second PowerShell for every
+  event, which roughly doubled their run time in v0.61.1, and no longer change
+  the console code page. Codex asks you to review the changed hooks once, with
+  `/hooks` (TASK-257).
+- `bin/adr relate` changes only the `related` lines of a record that has
+  frontmatter. It re-rendered the whole block, which dropped comments and
+  turned an inline list such as `tags: [a, b]` into a string, contrary to the
+  v0.61.1 notes. Comments between the items stay, a `related` key that occurs
+  twice is refused, and a record that starts with a byte order mark no longer
+  gets a second frontmatter block. Its `--help` no longer says it refuses without a signer
+  (TASK-258).
+- `adr-doctor` reports every project `bin/` copy of an ADR Kit script that
+  differs from the bundled one, not only `adr-lint`. The check is now called
+  `vendored-scripts` instead of `vendored-adr-lint` (TASK-258).
+
+### Documentation
+
+- `INSTALL-AGENT.md` and `TROUBLESHOOTING.md` warn that the npm package
+  `adr-kit` (command `adrkit`) is an unrelated project, never the install
+  route for ADR Kit, and explain how to recognise and remove it (TASK-247).
+
 ## [0.61.1] - 2026-11-19
 
 This patch restores Codex lifecycle hooks on Windows and fixes ADR index
@@ -3521,7 +3585,8 @@ The kit now operates in three coordinated modes that match how an AI coding agen
 
 The anti-rationalization guards pattern is adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). The verification gates pattern is adapted from [trailofbits/skills](https://github.com/trailofbits/skills). Both patterns were first combined into a single ADR skill by [Jim van den Breemen's adr-skill](https://github.com/Jvdbreemen/adr-skill); `adr-kit` builds on that combination.
 
-[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.1...HEAD
+[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.62.0...HEAD
+[0.62.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.1...v0.62.0
 [0.61.1]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.0...v0.61.1
 [0.61.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.60.0...v0.61.0
 [0.60.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.59.1...v0.60.0

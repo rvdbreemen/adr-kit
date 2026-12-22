@@ -6,6 +6,7 @@
 | Claude Code CLI | CLI | pass | not-run | not-run | simulated only |
 | Codex CLI | CLI | pass | not-run | not-run | simulated only |
 | GitHub Copilot CLI | CLI | pass | not-run | not-run | simulated only |
+| Hermes | CLI | pass | not-run | not-run | simulated only |
 
 ## Lifecycle retrieval support
 
@@ -26,6 +27,7 @@ above says how the wiring was verified.
 | Claude Code CLI | `SessionStart` | `UserPromptSubmit` | `PreToolUse` / `Edit\|MultiEdit\|Write` | `PostToolUse` / `Edit\|MultiEdit\|Write` | `PreToolUse` / `ExitPlanMode` | `PreToolUse` / `Bash` | `SubagentStart` | `PreCompact` |
 | Codex CLI | `SessionStart` | `UserPromptSubmit` | `PreToolUse` / `Edit\|MultiEdit\|Write` | `PostToolUse` / `Edit\|MultiEdit\|Write` | no native event | `PreToolUse` / `Bash` | `SubagentStart` | `PreCompact` |
 | GitHub Copilot CLI | `sessionStart` | `userPromptSubmitted` | no native event | `postToolUse` / `Edit\|MultiEdit\|Write` | no native event | no native event | no native event | no native event |
+| Hermes | `pre_llm_call` | `pre_llm_call` | `pre_tool_call` / `Edit\|MultiEdit\|Write` | `post_tool_call` / `Edit\|MultiEdit\|Write` | no native event | `pre_tool_call` / `Bash` | no native event | no native event |
 
 ## Observed client evidence
 
@@ -75,6 +77,7 @@ Two tiers block, and neither is an injection tier:
 | Claude Code CLI | enforced at `PreToolUse` |
 | Codex CLI | advisory only (`codex-pr-guard-advisory-only`) |
 | GitHub Copilot CLI | no native event: the commit tier is the only floor here |
+| Hermes | enforced at `pre_tool_call` |
 
 ## Known degradations
 
@@ -88,5 +91,7 @@ ADR-023). A weakening that is not declared there does not appear here.
 | Codex CLI | `enforcement` | The Codex hook adapter has no permission decision to return, so a PreToolUse hook cannot stop the tool call. | The branch is judged and the violation is shown, labelled as not enforced at this moment, rather than the pull request being stopped. | The pre-commit hook blocks the commit, and adr-judge-self.yml judges the branch diff on the pull request. |
 | GitHub Copilot CLI | `edit-governance` | Copilot CLI exposes no pre-tool-use event, so ADR-004's edit tier has no moment to fire in. That tier is an injection tier, not a floor: what is absent here is context before the write, not enforcement. | The governing decision is not injected before an edit; postToolUse reports drift after the write instead. | Generated workflow prompts require an ADR lookup before edits, postToolUse records drift, and the commit tier still blocks a violation on every client. |
 | GitHub Copilot CLI | `task-context` | Copilot CLI does not expose SubagentStart or PreCompact lifecycle hooks. | Selected ADR context cannot be re-injected at those unavailable event boundaries. | Session and prompt context remain native; generated workflow instructions require agents to carry the selected ADR bundle forward without broadening it. |
+| Hermes | `edit-governance` | Hermes' pre_tool_call wire accepts only block, modify and approve, and post_tool_call returns are ignored, so tool-event context has no injection channel. Only pre_llm_call carries context into the model. | Pre-edit and post-edit ADR context reach the model on the next pre_llm_call instead of during the tool call. | The queued context is delivered with the next turn, and the pre-commit hook and CI remain the blocking gates (ADR-004). |
+| Hermes | `task-context` | Hermes exposes no pre-compaction context channel, no plan-exit event and no context channel on subagent events; post_compaction runs after the fact. | No ADR context can be re-injected at plan exit, subagent start or compaction. | Session and prompt context remain native, and the pre-commit hook and CI remain the blocking gates. |
 
 IDE, cloud, preview, wrappers, legacy surfaces, and TASK-43 clients are not promoted by this matrix.

@@ -48,6 +48,7 @@ def test_defaults_cover_automation_clients_and_doctor(tmp_path):
         "claude",
         "codex",
         "copilot",
+        "hermes",
     }
     assert resolved["values"]["doctor"] == {
         "auto_repair": True,

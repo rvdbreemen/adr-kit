@@ -31,6 +31,7 @@ HOST_CLIENT_IDS = {
     "claude": "claude-code-cli",
     "codex": "codex-cli",
     "copilot": "github-copilot-cli",
+    "hermes": "hermes-cli",
 }
 
 

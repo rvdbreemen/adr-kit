@@ -21,8 +21,13 @@ NATIVE_EVIDENCE_PATHS = (
     ("claude-code-cli", "claude/windows-native.json"),
     ("codex-cli", "codex/windows-native.json"),
     ("github-copilot-cli", "copilot/windows-native.json"),
+    ("hermes-cli", "hermes/windows-native.json"),
 )
 NATIVE_LIFECYCLE = {
+    "hermes-cli": {
+        "install", "list", "disable", "enable", "no_op_update", "uninstall",
+        "reinstall",
+    },
     "claude-code-cli": {
         "marketplace_add", "install", "list", "disable", "enable",
         "no_op_update", "uninstall", "reinstall",

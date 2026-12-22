@@ -132,14 +132,14 @@ def test_manual_checkout_hook_wrapper_is_quiet_on_windows():
 @pytest.mark.parametrize("shell", ["cmd.exe", "powershell.exe"])
 @pytest.mark.parametrize("plugin_state", ["installed", "missing-wrapper", "missing-root"])
 def test_codex_windows_hook_command_runs_with_piped_input(tmp_path, shell, plugin_state):
-    plugin = tmp_path / "ADR Kit & test"
+    plugin = tmp_path / "ADR Kit & (test) !x"
     if plugin_state == "installed":
         hook = plugin / "hooks" / "run-hook.cmd"
         hook.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "codex/hooks/run-hook.cmd", hook)
         hook.with_name("adr-hook.py").write_text(
             "import json, sys\n"
-            'payload = json.loads(sys.stdin.buffer.read().decode("utf-8"))\n'
+            'payload = json.loads(sys.stdin.buffer.read().decode("utf-8").lstrip(chr(0xFEFF)))\n'
             "print(json.dumps([sys.argv[1:], payload], separators=(',', ':')))\n",
             encoding="utf-8",
         )
@@ -155,7 +155,10 @@ def test_codex_windows_hook_command_runs_with_piped_input(tmp_path, shell, plugi
     if shell == "cmd.exe":
         invocation = f'cmd.exe /d /c "{command}"'
     else:
+        # Codex's own pipeline (hook_environment_executor.rs). The first line only
+        # makes this outer shell pass UTF-8, so a loss below is the launcher's.
         script = (
+            "[Console]::InputEncoding = $OutputEncoding = [Text.UTF8Encoding]::new($true)\n"
             "$global:LASTEXITCODE = 0\n"
             f"[Console]::In.ReadLine() | {command}\n"
             "if ($?) { exit 0 }\n"
@@ -164,7 +167,9 @@ def test_codex_windows_hook_command_runs_with_piped_input(tmp_path, shell, plugi
         )
         invocation = [shell, "-NoProfile", "-NonInteractive", "-Command", script]
 
-    payload = '{"event":"PreToolUse"}'
+    # A second PowerShell costs about a second per hook (TASK-257).
+    assert "powershell" not in command.lower()
+    payload = '{"event":"PreToolUse","prompt":"é→漢"}'
     result = subprocess.run(
         invocation, cwd=tmp_path, env=env, input=payload + "\n",
         capture_output=True, text=True, encoding="utf-8", timeout=15,

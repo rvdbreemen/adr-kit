@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/rvdbreemen/adr-kit/schemas/client-capabilities.schema.json",
-  "title": "ADR Kit three-client capability registry",
-  "description": "Versioned capability and evidence references for Claude Code CLI, Codex CLI, and GitHub Copilot CLI.",
+  "title": "ADR Kit native-client capability registry",
+  "description": "Versioned capability and evidence references for Claude Code CLI, Codex CLI, GitHub Copilot CLI and Hermes.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -34,7 +34,8 @@
           "const": [
             "claude-code-cli",
             "codex-cli",
-            "github-copilot-cli"
+            "github-copilot-cli",
+            "hermes-cli"
           ]
         },
         "future_epic": {
@@ -88,8 +89,8 @@
     },
     "clients": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
+      "minItems": 4,
+      "maxItems": 4,
       "uniqueItems": true,
       "items": {
         "$ref": "#/$defs/client"
@@ -139,8 +140,23 @@
           },
           "minContains": 1,
           "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "const": "hermes-cli"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
         }
-      ]
+        ]
     },
     "certification": {
       "type": "object",
@@ -410,7 +426,8 @@
           "enum": [
             "claude-code-cli",
             "codex-cli",
-            "github-copilot-cli"
+            "github-copilot-cli",
+            "hermes-cli"
           ]
         },
         "surface": {

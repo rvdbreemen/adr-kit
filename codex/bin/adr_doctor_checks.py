@@ -45,6 +45,7 @@ HOOK_EVENTS = {
         "PreCompact",
     },
     "copilot": {"sessionStart", "userPromptSubmitted", "postToolUse"},
+    "hermes": {"pre_llm_call", "pre_tool_call", "post_tool_call"},
 }
 
 
@@ -145,7 +146,52 @@ def check_mcp_launcher(
     )
 
 
+def _hermes_plugin_check(client: str) -> dict[str, Any]:
+    """Hermes registers ADR Kit as a user plugin under $HERMES_HOME/plugins."""
+    import os
+
+    home = os.environ.get("HERMES_HOME")
+    if home:
+        hermes_home = Path(home).expanduser()
+    elif os.name == "nt":
+        hermes_home = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "hermes"
+    else:
+        hermes_home = Path.home() / ".hermes"
+    target = hermes_home / "plugins" / "adr-kit"
+    manifest = target / "plugin.yaml"
+    pointer = target / "adr-kit-root.txt"
+    if not manifest.is_file() or not (target / "__init__.py").is_file():
+        return check(
+            "hook-package", client=client, status="stale", required=False,
+            summary=f"Hermes plugin not installed at {target}",
+            actions=[{"detail": "Run scripts/install-agent-envs.py --clients hermes."}],
+        )
+    try:
+        text = manifest.read_text(encoding="utf-8")
+        runtime = Path(pointer.read_text(encoding="utf-8").strip())
+    except (OSError, UnicodeError) as exc:
+        return check(
+            "hook-package", client=client, status="failed", required=False,
+            summary=f"Hermes plugin is unreadable at {target}: {exc}",
+            actions=[{"detail": "Run scripts/install-agent-envs.py --clients hermes."}],
+        )
+    if "name: adr-kit" not in text or not (runtime / "hooks" / "adr-hook.py").is_file():
+        return check(
+            "hook-package", client=client, status="stale", required=False,
+            summary="Hermes plugin manifest or recorded runtime root is stale",
+            evidence=[{"plugin": str(target), "runtime": str(runtime)}],
+            actions=[{"detail": "Run scripts/install-agent-envs.py --clients hermes."}],
+        )
+    return check(
+        "hook-package", client=client, status="healthy", required=False,
+        summary="Hermes plugin bridge present with a resolvable runtime root",
+        evidence=[{"plugin": str(target), "runtime": str(runtime)}],
+    )
+
+
 def check_hook_package(plugin_root: Path, client: str) -> dict[str, Any]:
+    if client == "hermes":
+        return _hermes_plugin_check(client)
     root = client_root(plugin_root, client)
     if root is None:
         return check(
@@ -317,23 +363,34 @@ def _guidance_check(root: Path) -> dict:
     )
 
 
-def _vendored_lint_check(root: Path, plugin_root: Path) -> dict[str, Any] | None:
-    local = root / "bin" / "adr-lint"
-    bundled = plugin_root / "bin" / "adr-lint"
-    if not local.is_file() or not bundled.is_file() or local == bundled:
+def _vendored_scripts_check(root: Path, plugin_root: Path) -> dict[str, Any] | None:
+    """Report project copies of kit scripts that differ from the bundled ones."""
+    local_bin, bundled_bin = root / "bin", plugin_root / "bin"
+    if not local_bin.is_dir() or local_bin.resolve() == bundled_bin.resolve():
         return None
-    try:
-        local_source = local.read_bytes().replace(b"\r\n", b"\n")
-        bundled_source = bundled.read_bytes().replace(b"\r\n", b"\n")
-    except OSError:
+    drifted = []
+    for bundled in sorted(bundled_bin.glob("adr*")):
+        local = local_bin / bundled.name
+        if not bundled.is_file() or not local.is_file():
+            continue
+        try:
+            local_source = local.read_bytes().replace(b"\r\n", b"\n")
+            bundled_source = bundled.read_bytes().replace(b"\r\n", b"\n")
+        except OSError:
+            continue
+        # adr-tools installs a command called `adr` too; only ours names the kit.
+        if bundled.name == "adr" and b"adr-kit" not in local_source:
+            continue
+        if local_source != bundled_source:
+            drifted.append((local, bundled))
+    if not drifted:
         return None
-    if local_source == bundled_source:
-        return None
+    names = ", ".join(local.name for local, _ in drifted)
     return check(
-        "vendored-adr-lint", status="degraded", required=False,
-        summary="project bin/adr-lint differs from the bundled ADR Kit copy",
-        evidence=[{"project": str(local), "bundled": str(bundled)}],
-        actions=[{"detail": f"Use the bundled linter at {bundled} or review and update the project copy."}],
+        "vendored-scripts", status="degraded", required=False,
+        summary=f"project bin/ copies differ from the bundled ADR Kit scripts: {names}",
+        evidence=[{"project": str(local), "bundled": str(bundled)} for local, bundled in drifted],
+        actions=[{"detail": f"Use the bundled scripts in {bundled_bin} or review and update the project copies."}],
     )
 
 
@@ -349,9 +406,9 @@ def run_client_checks(
     generated, generated_repairs = _generated_check(plugin_root, check_only)
     checks.append(generated)
     repairs.extend(generated_repairs)
-    vendored_lint = _vendored_lint_check(root, plugin_root)
-    if vendored_lint:
-        checks.append(vendored_lint)
+    vendored_scripts = _vendored_scripts_check(root, plugin_root)
+    if vendored_scripts:
+        checks.append(vendored_scripts)
     try:
         settings = resolve_settings(root, global_path=global_settings)["values"]
         checks.append(check(

@@ -14,6 +14,7 @@ from typing import Callable, Mapping, Sequence
 
 from .contracts import CLIENT_IDS, SPECS
 from .detection import Client
+from .hermes import install_hermes, uninstall_hermes, validate_hermes
 from .payload import PREPARED_MARKER
 
 Runner = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
@@ -333,7 +334,7 @@ def install_copilot(
         invoke(command, dry_run=dry_run, runner=runner)
 
 
-INSTALLERS = {"claude": install_claude, "codex": install_codex, "copilot": install_copilot}
+INSTALLERS = {"claude": install_claude, "codex": install_codex, "copilot": install_copilot, "hermes": install_hermes}
 
 
 def restore_previous_install(
@@ -356,6 +357,8 @@ def restore_previous_install(
 
 
 def validate_install(name: str, client: Client, runner: Runner) -> None:
+    if name == "hermes":
+        return validate_hermes(client, runner)
     result = runner(
         [client.executable, "plugin", "list", "--json"]
         if name in {"claude", "codex"}
@@ -372,6 +375,8 @@ def validate_install(name: str, client: Client, runner: Runner) -> None:
 
 
 def uninstall_client(client: Client, *, dry_run: bool, runner: Runner) -> None:
+    if client.name == "hermes":
+        return uninstall_hermes(client, dry_run=dry_run, runner=runner)
     name, marketplace = client.name, MARKETPLACES[client.name]
     plugin_id = f"adr-kit@{marketplace}"
     if name == "claude":
