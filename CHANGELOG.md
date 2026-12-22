@@ -4,6 +4,21 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-22
+
+A minor release that brings ADR Kit natively to Hermes Agent and repairs a
+regression from v0.61.1: the session hooks wrote index files into projects that
+never adopted ADR Kit. Upgrade if you run v0.61.1 and work in more than one
+project. Hermes and OMP are native clients with certification in progress; it
+follows in the first release whose native evidence passes (ADR-052).
+
+**Upgrading.** On Windows, start a new Codex session and review the changed ADR
+Kit hooks with `/hooks`. Scripts that read `adr-doctor` output by check id need
+`vendored-scripts` instead of `vendored-adr-lint`. If v0.61.1 left index files
+in a project that does not use ADR Kit, see the first item under Fixed. If
+you installed with `scripts/install-agent-envs.py`, rerun it from the new
+release.
+
 ### Added
 
 - Native [Hermes](docs/clients/hermes.md) support (ADR-051, TASK-254): the
@@ -3570,7 +3585,8 @@ The kit now operates in three coordinated modes that match how an AI coding agen
 
 The anti-rationalization guards pattern is adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). The verification gates pattern is adapted from [trailofbits/skills](https://github.com/trailofbits/skills). Both patterns were first combined into a single ADR skill by [Jim van den Breemen's adr-skill](https://github.com/Jvdbreemen/adr-skill); `adr-kit` builds on that combination.
 
-[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.1...HEAD
+[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.62.0...HEAD
+[0.62.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.1...v0.62.0
 [0.61.1]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.0...v0.61.1
 [0.61.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.60.0...v0.61.0
 [0.60.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.59.1...v0.60.0
