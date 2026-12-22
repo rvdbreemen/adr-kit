@@ -178,7 +178,9 @@ def parse_payload(raw: bytes, client: str, event: str | None = None) -> Envelope
     if len(raw) > MAX_INPUT_BYTES:
         return None
     try:
-        payload = json.loads(raw.decode("utf-8")) if raw.strip() else {}
+        # Windows PowerShell can put a BOM, or two, before piped input.
+        text = raw.decode("utf-8").lstrip("\ufeff")
+        payload = json.loads(text) if text.strip() else {}
     except (UnicodeError, json.JSONDecodeError):
         return None
     if not isinstance(payload, dict) or payload.get("adr_kit_disabled") is True:
@@ -531,6 +533,50 @@ def stale_index_message(adr_dir: Path) -> str:
     return f"{STALE_INDEX_MESSAGE} Run to regenerate it: `{command}`."
 
 
+# What a project that uses ADR Kit has besides plain ADR files. Not on the list:
+# `.adr-kit.local.json`, which this hook writes itself on first contact.
+_ADOPTION_MARKERS = (
+    ".adr-kit.json",
+    ".adr-kit/ADR-guide.md",
+    ".claude/adr-kit-guide.md",
+    ".agents/adr-kit-guide.md",
+)
+_KIT_HISTORY = re.compile(rb"^\s*changed_via:\s*[\"']?adr-kit\b", re.MULTILINE)
+_ADOPTION_MAX_ADRS = 5
+_ADOPTION_HEAD_BYTES = 8 * 1024
+
+
+def _uses_adr_kit(workspace: Path, adr_dir: Path) -> bool:
+    """Whether a missing index is a lost one rather than one nobody asked for.
+
+    `docs/adr/ADR-001-*.md` is a common convention, and the plugin runs in every
+    project. Without this check a session start wrote index files, and a block in
+    a hand-written README, into projects that never used the kit (TASK-256).
+    """
+    markers = [workspace / name for name in _ADOPTION_MARKERS]
+    markers += [adr_dir / "ADR-INDEX.md", adr_dir / ".adr-kit.json"]
+    if any(path.is_file() for path in markers):
+        return True
+    from adr_index_core import BEGIN, discover_adr_files
+
+    try:
+        if BEGIN in (adr_dir / "README.md").read_text(encoding="utf-8"):
+            return True
+    except (OSError, UnicodeError):
+        pass
+    # An agent that wrote the project's first ADR from the kit's template has not
+    # run the indexer yet. Its status history names the kit. Newest few only: this
+    # runs on every event of a project that does not use the kit.
+    for path in discover_adr_files(adr_dir)[-_ADOPTION_MAX_ADRS:]:
+        try:
+            with path.open("rb") as stream:
+                if _KIT_HISTORY.search(stream.read(_ADOPTION_HEAD_BYTES)):
+                    return True
+        except OSError:
+            continue
+    return False
+
+
 def _stale_index_dir(workspace: Path) -> Path | None:
     """Cheap precondition, ~2.8 ms measured, not a certification.
 
@@ -543,8 +589,15 @@ def _stale_index_dir(workspace: Path) -> Path | None:
         from adr_index_core import index_probably_fresh
 
         index = _index_path(workspace)
-        candidates = (index.parent,) if index is not None else _adr_dirs(workspace)
-        return next((path for path in candidates if not index_probably_fresh(path)), None)
+        if index is not None:
+            return None if index_probably_fresh(index.parent) else index.parent
+        return next(
+            (
+                path for path in _adr_dirs(workspace)
+                if not index_probably_fresh(path) and _uses_adr_kit(workspace, path)
+            ),
+            None,
+        )
     except (ImportError, OSError, ValueError):
         return None
 

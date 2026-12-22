@@ -1,5 +1,7 @@
 : << 'CMDBLOCK'
 @echo off
+REM The Codex launcher runs this with delayed expansion on; a ! in the path would vanish.
+setlocal DisableDelayedExpansion
 REM Cross-platform fail-open dispatcher for ADR Kit's normalized hook core.
 set "HOOK_DIR=%~dp0"
 set "ADR_HOOK=%HOOK_DIR%adr-hook.py"

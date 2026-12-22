@@ -4,6 +4,7 @@ title: Certify OMP as the fourth native client (ADR-050)
 status: To Do
 assignee: []
 created_date: '2026-10-21T20:05:00Z'
+updated_date: '2026-12-22T09:34:16Z'
 labels:
   - omp
   - client
@@ -33,3 +34,9 @@ ADR-050 (Accepted 2026-10-21) makes omp-cli the fourth certified client, amendin
 - [ ] #6 A passing native record tests/certification/omp/windows-native.json binds to the candidate commit and payload, and the release gate accepts it
 - [ ] #7 The generated support matrix, README and docs/clients/omp.md claim OMP certification only per platform with a passing record (ADR-048)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22: v0.62.0 is no longer reserved for this work (ADR-052). Certification ships in the first release whose native OMP record passes.
+<!-- SECTION:NOTES:END -->

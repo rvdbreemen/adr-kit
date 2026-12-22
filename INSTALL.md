@@ -11,7 +11,7 @@ packages for OpenCode and OMP (oh-my-pi). They share deterministic Python
 engines, but they do not share manifests, cache paths, or client-specific
 instructions. OpenCode is tested separately and does not expand the
 certification gate (ADR-039). OMP is accepted as the fourth certified client
-(ADR-050); its registry entry and native evidence land in v0.62.0. See
+(ADR-050); its registry entry and native evidence are still to come. See
 [Supported clients](README.md#supported-clients).
 After installation, follow the
 [ADR Grilling user guide](docs/adr-grilling.md) to create, reconstruct, resume,
