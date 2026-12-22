@@ -84,10 +84,12 @@ def _payload_python(source: Path) -> str:
 
 
 def _mcp_server_config(source: Path) -> dict:
+    # No --root: that names the project the tools read, not this runtime. Hermes
+    # starts the server in the session's directory, which adr-mcp falls back to.
     runtime = source.resolve()
     return {
         "command": _payload_python(runtime),
-        "args": [str(runtime / "bin" / "adr-mcp"), "--root", str(runtime)],
+        "args": [str(runtime / "bin" / "adr-mcp")],
         "enabled": True,
     }
 
@@ -178,7 +180,7 @@ def _activation_healthy(client: Client, runner: Runner, desired_root: str) -> bo
         return False
     if not isinstance(config, dict) or config.get("enabled") is not True:
         return False
-    return desired_root in (config.get("args") or [])
+    return config.get("args") == _mcp_server_config(Path(desired_root))["args"]
 
 
 def validate_hermes(client: Client, runner: Runner) -> None:

@@ -34,8 +34,12 @@ A manual install is the same four steps: copy `hermes/` into
 
 ```bash
 hermes plugins enable adr-kit
-hermes mcp add adr-kit --command python --args <root>/bin/adr-mcp --root <root>
+hermes mcp add adr-kit --command python --args <root>/bin/adr-mcp
 ```
+
+Do not add `--root`: it names the project the tools read, so it would pin every
+project to one set of ADRs. Without it the server uses the directory Hermes
+starts it in, which is the working directory of the session.
 
 The plugin resolves the runtime root in this order: `ADR_KIT`, the
 `adr-kit-root.txt` pointer written by the installer, the plugin's parent
@@ -56,7 +60,7 @@ block is written into `AGENTS.md`.
 |---|---|
 | Skills | `register(ctx)` registers every `skills/<id>/SKILL.md` from the runtime via `ctx.register_skill`, so the workflows resolve as `adr-kit:<id>` without copying anything into `$HERMES_HOME/skills`. |
 | Engine root | `ctx.register_session_env(["ADR_KIT_ROOT"], ...)` exports the root to each session's tool subprocesses, so skill commands resolve `${ADR_KIT_ROOT:-${CLAUDE_PLUGIN_ROOT}}` (ADR-044). |
-| MCP | `mcp_servers.adr-kit` in `$HERMES_HOME/config.yaml` runs `<python> <root>/bin/adr-mcp --root <root>` with the seven read-only tools (`adr_context`, `adr_judge`, `adr_status`, `adr_quality`, `adr_readiness`, `adr_lint`, `adr_related`). |
+| MCP | `mcp_servers.adr-kit` in `$HERMES_HOME/config.yaml` runs `<python> <root>/bin/adr-mcp` in the session's working directory, with the seven read-only tools (`adr_context`, `adr_judge`, `adr_status`, `adr_quality`, `adr_readiness`, `adr_lint`, `adr_related`). |
 | Python | The interpreter recorded in the prepared payload marker (`python`), else the installer's own interpreter. |
 | Hooks | Three plugin hooks (`pre_llm_call`, `pre_tool_call`, `post_tool_call`) call `hooks/adr-hook.py`; Hermes has no `hooks.json`. |
 

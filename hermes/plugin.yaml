@@ -1,7 +1,7 @@
 name: adr-kit
 label: ADR Kit
 kind: standalone
-version: 0.61.1
+version: 0.62.0
 author: Robert van den Breemen
 homepage: https://github.com/rvdbreemen/adr-kit
 description: >

@@ -342,7 +342,9 @@ def replace_related(text: str, related: List[str]) -> str:
     else:
         # The place render_frontmatter() gives it: after the canonical fields.
         at = end = keys.index("superseded_by") + 1 if "superseded_by" in keys else len(lines)
-        block, indent = [], ""
+        block = []
+        near = lines[at - 1] if at else ""
+        indent = near[: len(near) - len(near.lstrip(" "))] if "superseded_by" in keys else ""
 
     kept: List[str] = []
     present = set()
