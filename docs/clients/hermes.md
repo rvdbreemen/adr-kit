@@ -9,8 +9,8 @@ the fifth certified client with the id `hermes-cli`, amending ADR-010's client
 list. Certification is in progress: Hermes is in `clients/capabilities.json`,
 the automatic installer, `adr-doctor` and the generated
 [client support matrix](../client-support.md), but no native Hermes record
-exists yet, so Hermes is not claimed as certified (ADR-048). That evidence and
-the v0.62.0 release close the certification.
+exists yet, so Hermes is not claimed as certified (ADR-048). A passing record
+closes the certification.
 
 Verified on Hermes Agent v1.0.8, Windows.
 

@@ -7,7 +7,7 @@ as the fourth certified client, amending ADR-010's client list. Certification
 is in progress: OMP is not yet in `clients/capabilities.json`, the automatic
 installer, `adr-doctor` or the generated
 [client support matrix](../client-support.md), and no native OMP record exists
-yet, so OMP is not claimed as certified (ADR-048). That work ships in v0.62.0.
+yet, so OMP is not claimed as certified (ADR-048).
 
 Verified on OMP 18.12.5, Windows.
 
@@ -135,7 +135,7 @@ Bun harness against a fixture project.
 
 ## Support boundary
 
-Until v0.62.0, OMP has a native extension but no entry in
+Until that work lands, OMP has a native extension but no entry in
 `clients/capabilities.json`, the installer, the native doctor, the evidence
 bundle or the release gate, and it does not yet claim those clients' update,
 rollback, doctor or certification guarantees. ADR-050 fixes what certification

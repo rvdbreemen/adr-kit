@@ -13,8 +13,8 @@ All notable changes to `adr-kit` are documented in this file. The format follows
   and the installer copies the plugin to `$HERMES_HOME/plugins/adr-kit`,
   enables it with `hermes plugins enable` and registers the MCP server. The
   registry, simulated evidence, support matrix, installer and `adr-doctor`
-  know `hermes-cli`; the native Hermes record and v0.62.0 close the
-  certification. Declared degradations: deferred tool context and missing
+  know `hermes-cli`. Hermes is not certified yet: that waits for a passing
+  native Hermes record (ADR-048). Declared degradations: deferred tool context and missing
   plan-exit, subagent and pre-compact moments.
 - `@rvdbreemen/adr-kit` is held as a name-holder package under `npm/adr-kit/`
   (package.json, README, LICENSE; no code) so the scoped npm name cannot be

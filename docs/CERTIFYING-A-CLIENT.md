@@ -252,7 +252,7 @@ python scripts/build-client-adapters.py \
 (TASK-240) its observation joins the same bundle. If any listed client lacks a
 valid observation, the assemble step cannot succeed. Hermes is therefore
 certified with fresh Windows observations for all four records on one prepared
-payload, in v0.62.0.
+payload. No version is reserved for it (ADR-052).
 
 ## Fast-path checklist
 

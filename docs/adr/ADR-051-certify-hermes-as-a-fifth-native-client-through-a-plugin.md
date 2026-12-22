@@ -17,6 +17,7 @@ related:
   - "ADR-048"
   - "ADR-049"
   - "ADR-050"
+  - "ADR-052"
 topics:
   - "Hermes"
   - "native plugin"
