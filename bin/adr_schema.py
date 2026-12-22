@@ -312,6 +312,36 @@ def render_frontmatter(data: Dict) -> str:
     return "\n".join(lines)
 
 
+def replace_related(text: str, related: List[str]) -> str:
+    """Return `text` with only the `related` lines of its frontmatter changed.
+
+    render_frontmatter() normalizes every field: comments go and values it does
+    not model, such as an inline list, become strings. A cross-reference may not
+    cost the author any of that (TASK-258).
+    """
+    raw, _body = split_frontmatter(text)
+    if raw is None:
+        raise FrontmatterError("no frontmatter to update")
+    start = len(text.splitlines(keepends=True)[0])
+    lines = raw.splitlines(keepends=True)
+    keys = [line.split(":", 1)[0].rstrip() if ":" in line else "" for line in lines]
+    if "related" in keys:
+        at = keys.index("related")
+        end = at + 1
+        for index in range(at + 1, len(lines)):
+            stripped = lines[index].strip()
+            if stripped.startswith("- "):
+                end = index + 1
+            elif stripped and not stripped.startswith("#"):
+                break
+    else:
+        # The place render_frontmatter() gives it: after the canonical fields.
+        at = end = keys.index("superseded_by") + 1 if "superseded_by" in keys else len(lines)
+    block = ["related:\n"] + [f"  - {_render_scalar(item)}\n" for item in related]
+    lines[at:end] = block if related else []
+    return text[:start] + "".join(lines) + text[start + len(raw):]
+
+
 def canonicalize_frontmatter(existing: Dict, inferred: Dict) -> Dict:
     """Return existing frontmatter completed with canonical inferred fields."""
     merged = dict(existing)

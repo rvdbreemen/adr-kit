@@ -21,6 +21,30 @@ All notable changes to `adr-kit` are documented in this file. The format follows
   taken by another project. Its version is a registered release site. First
   publication is a manual 2FA bootstrap; see `docs/RELEASING.md` 3b (TASK-253).
 
+### Fixed
+
+- The session hooks no longer write an ADR index into a project that never
+  adopted ADR Kit. Since v0.61.1 a missing `ADR-INDEX.json` counted as a stale
+  one, so starting a session in any repository with `docs/adr/ADR-*.md` files
+  created `ADR-INDEX.json` and `ADR-INDEX.md` and added an index block to
+  `README.md`. A missing index is now repaired only where the project shows it
+  uses the kit: an `ADR-INDEX.md`, an `.adr-kit.json`, an installed ADR guide,
+  or an index block in the ADR README. If v0.61.1 left these files in a project
+  that does not want them, delete both index files and the block between the
+  `adr-kit-index` comments (TASK-256).
+- The Codex hooks on Windows no longer start a second PowerShell for every
+  event, which roughly doubled their run time in v0.61.1, and no longer change
+  the console code page. Codex asks you to review the changed hooks once, with
+  `/hooks` (TASK-257).
+- `bin/adr relate` changes only the `related` lines of a record that has
+  frontmatter. It re-rendered the whole block, which dropped comments and
+  turned an inline list such as `tags: [a, b]` into a string, contrary to the
+  v0.61.1 notes. Its `--help` no longer says it refuses without a signer
+  (TASK-258).
+- `adr-doctor` reports every project `bin/` copy of an ADR Kit script that
+  differs from the bundled one, not only `adr-lint`. The check is now called
+  `vendored-scripts` instead of `vendored-adr-lint` (TASK-258).
+
 ### Documentation
 
 - `INSTALL-AGENT.md` and `TROUBLESHOOTING.md` warn that the npm package

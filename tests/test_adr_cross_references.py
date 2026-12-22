@@ -26,6 +26,8 @@ import sys
 import textwrap
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ADR_LINT = REPO_ROOT / "bin" / "adr-lint"
 ADR = REPO_ROOT / "bin" / "adr"
@@ -224,6 +226,38 @@ def test_relate_signs_no_history_entry(tmp_path):
         # The configured signer of _adr_dir() made no decision on either record.
         assert "Test Runner" not in text, "relate signed a history entry for the machine signer"
         assert _body(path) == body
+
+
+# TASK-258: re-rendering the frontmatter dropped comments and turned an inline
+# list into a string, on a command that promises to touch one field.
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_relate_changes_only_the_related_lines(tmp_path, newline):
+    adr_dir = _adr_dir(tmp_path)
+    one, two = _seed(adr_dir, 1), _seed(adr_dir, 2)
+    for path in (one, two):
+        text = path.read_text(encoding="utf-8")
+        text = text.replace("binding: false\n", "# keep this comment\nbinding: false\ntags: [a, b]\n", 1)
+        path.write_bytes(text.replace("\n", newline).encode("utf-8"))
+    before = {path: path.read_bytes() for path in (one, two)}
+
+    added = run_relate(adr_dir, "ADR-001", "--to", "ADR-002")
+    assert added.returncode == 0, added.stderr
+    for path, other in ((one, "ADR-002"), (two, "ADR-001")):
+        block = f'related:{newline}  - "{other}"{newline}'.encode()
+        assert block in path.read_bytes()
+        assert path.read_bytes().replace(block, b"") == before[path]
+
+    removed = run_relate(adr_dir, "ADR-001", "--to", "ADR-002", "--remove")
+    assert removed.returncode == 0, removed.stderr
+    assert {path: path.read_bytes() for path in (one, two)} == before
+
+
+def test_relate_help_does_not_claim_a_signer_is_needed():
+    result = subprocess.run(
+        [sys.executable, str(ADR), "relate", "--help"], capture_output=True, text=True,
+    )
+    assert "refuses" not in result.stdout
+    assert result.stdout.count("ignored") >= 3
 
 
 def test_relate_refuses_a_pair_that_is_already_a_supersession(tmp_path):

@@ -145,20 +145,16 @@ def _runner_timeout(event: dict) -> int:
 
 def _codex_windows_command(event: dict) -> str:
     """Launch through either Codex's PowerShell pipeline or its cmd fallback."""
-    root = "[Environment]::GetEnvironmentVariable('PLUGIN_ROOT')"
-    wrapper = f"(Join-Path ({root}) 'hooks/run-hook.cmd')"
-    # Keep control operators inside the quoted -Command argument. Avoid dollar
-    # variables so an outer PowerShell passes the command through unchanged.
-    # Read and forward the JSON line explicitly: native children do not always
-    # inherit redirected stdin on Windows. Windows PowerShell can prefix the
-    # line with a BOM, which the Python hook's UTF-8 decoder expects to be absent.
+    # Both shells pass one quoted argument through unchanged, so the control
+    # operators stay inside it. /v:on expands !PLUGIN_ROOT! after cmd has parsed
+    # the line: spaces, & and parentheses in the path need no inner quotes, which
+    # Windows PowerShell would mangle. The hook process inherits stdin. Starting
+    # PowerShell here as well cost about a second per hook (TASK-257).
+    wrapper = "!PLUGIN_ROOT!\\hooks\\run-hook.cmd"
     return (
-        'powershell.exe -NoProfile -NonInteractive -Command "'
-        f"if (({root}) -and (Test-Path -LiteralPath {wrapper} -PathType Leaf)) "
-        "{ [Console]::InputEncoding = [Text.UTF8Encoding]::new(); "
-        "Set-Variable -Name OutputEncoding -Value ([Text.UTF8Encoding]::new()); "
-        "([string][Console]::In.ReadLine()).TrimStart([char]0xFEFF) | "
-        f'& {wrapper} {event["command"]} codex-cli }}; exit 0"'
+        'cmd.exe /d /v:on /c "'
+        f"if defined PLUGIN_ROOT if exist {wrapper} "
+        f'{wrapper} {event["command"]} codex-cli & exit /b 0"'
     )
 
 
