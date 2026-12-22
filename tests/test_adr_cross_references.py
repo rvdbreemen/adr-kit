@@ -288,6 +288,22 @@ def test_relate_finds_an_indented_related_key(tmp_path):
     assert text.count("related:") == 1
 
 
+def test_relate_indents_a_new_list_like_its_neighbours(tmp_path):
+    adr_dir = _adr_dir(tmp_path)
+    one = _seed(adr_dir, 1)
+    _seed(adr_dir, 2)
+    head, front, body = one.read_text(encoding="utf-8").split("---\n", 2)
+    front = "".join("  " + line for line in front.splitlines(keepends=True))
+    one.write_bytes("---\n".join((head, front, body)).encode("utf-8"))
+    before = one.read_bytes()
+
+    result = run_relate(adr_dir, "ADR-001", "--to", "ADR-002")
+
+    assert result.returncode == 0, result.stderr
+    assert one.read_bytes().replace(b'  related:\n    - "ADR-002"\n', b"") == before
+    assert one.read_bytes() != before
+
+
 def test_relate_refuses_a_related_key_that_occurs_twice(tmp_path):
     adr_dir = _adr_dir(tmp_path)
     one, two = _seed(adr_dir, 1), _seed(adr_dir, 2)

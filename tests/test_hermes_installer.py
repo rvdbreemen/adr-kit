@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -35,9 +36,10 @@ def _prepared(tmp_path: Path) -> Path:
 
 
 class _Runner:
-    def __init__(self, root: str | None = None):
+    def __init__(self, root: str | None = None, extra: tuple[str, ...] = ()):
         self.commands: list[list[str]] = []
         self.root = root
+        self.extra = extra
 
     def __call__(self, command):
         self.commands.append(list(command))
@@ -47,7 +49,7 @@ class _Runner:
                 command, 0, json.dumps([{"name": "adr-kit", "status": "enabled", "version": "0.61.1"}]), ""
             )
         if "config get mcp_servers.adr-kit" in joined:
-            args = ["adr-mcp", "--root", self.root] if self.root else []
+            args = [str(Path(self.root) / "bin" / "adr-mcp"), *self.extra] if self.root else []
             return subprocess.CompletedProcess(
                 command, 0, json.dumps({"command": "python", "args": args, "enabled": True}), ""
             )
@@ -78,8 +80,49 @@ def test_install_copies_the_plugin_records_the_root_and_registers_mcp(tmp_path, 
     payload = json.loads(mcp[-1])
     assert payload["command"] == sys.executable
     assert payload["enabled"] is True
-    assert payload["args"][0] == str(source.resolve() / "bin" / "adr-mcp")
-    assert "--root" in payload["args"]
+    # --root would pin every project to ADR Kit's own ADRs (TASK-260).
+    assert payload["args"] == [str(source.resolve() / "bin" / "adr-mcp")]
+
+
+def test_a_registration_pinned_to_the_runtime_is_replaced(tmp_path, monkeypatch):
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
+    source = _prepared(tmp_path)
+    HERMES.install_hermes(_client(), source, False, _Runner())
+    root = str(source.resolve())
+    runner = _Runner(root=root, extra=("--root", root))
+
+    HERMES.install_hermes(_client(), source, False, runner)
+
+    written = [command for command in runner.commands if "set" in command]
+    assert len(written) == 1
+    assert "--root" not in json.loads(written[0][-1])["args"]
+
+
+def test_the_registered_server_reads_the_project_it_starts_in(tmp_path):
+    adr_dir = tmp_path / "docs" / "adr"
+    adr_dir.mkdir(parents=True)
+    (adr_dir / "ADR-001-only-here.md").write_text(
+        "# ADR-001 Only here\n\n## Status\n\nAccepted, 2026-05-01.\n", encoding="utf-8"
+    )
+    config = HERMES._mcp_server_config(ROOT)
+    env = {key: value for key, value in os.environ.items() if key != "PROJECT_ROOT"}
+    messages = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {},
+            "clientInfo": {"name": "test", "version": "1"}}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+         "params": {"name": "adr_status", "arguments": {}}},
+    ]
+    done = subprocess.run(
+        [config["command"], *config["args"]], cwd=tmp_path, env=env, text=True, encoding="utf-8",
+        input="".join(json.dumps(message) + "\n" for message in messages),
+        capture_output=True, timeout=60,
+    )
+
+    reply = next(line for line in done.stdout.splitlines() if json.loads(line).get("id") == 2)
+    assert "ADR-001" in reply, done.stderr
+    assert "ADR-051" not in reply
 
 
 def test_a_second_install_at_the_same_root_is_a_noop(tmp_path, monkeypatch):
@@ -143,7 +186,7 @@ def test_a_retry_after_a_failed_activation_does_not_take_the_noop_path(tmp_path,
     assert any("plugins enable adr-kit" in item for item in joined)
     assert any("config set mcp_servers.adr-kit" in item for item in joined)
     assert runner.enabled is True
-    assert runner.mcp and str(source.resolve()) in runner.mcp["args"]
+    assert runner.mcp and runner.mcp["args"] == [str(source.resolve() / "bin" / "adr-mcp")]
 
 
 def test_a_disabled_plugin_is_reactivated_instead_of_noop(tmp_path, monkeypatch):
