@@ -315,33 +315,39 @@ def _hermes_observation(template: dict, candidate: str, artifact: str) -> dict:
 def _native_observations(tmp_path: Path, *, candidate: str) -> Path:
     evidence_root = tmp_path / "native"
     templates = {item["client"]: item for item in passing()["records"]}
-    artifact = None
+    observations: list[tuple[str, Path, dict]] = []
     for client, directory in OBSERVATION_DIRECTORIES.items():
         template = templates[client]
         source = ROOT / "tests" / "certification" / directory / "windows-native.json"
         if source.is_file():
             observation = json.loads(source.read_text(encoding="utf-8"))
-            if artifact is None:
-                artifact = observation["prepared_payload_sha256"]
-            observation.update({
-                "source_commit": candidate,
-                "working_tree_clean": True,
-                "release_eligible": True,
-                "contract_date": dt.date.today().isoformat(),
-                "certification": {
-                    key: copy.deepcopy(template[key])
-                    for key in (
-                        "required_outcomes",
-                        "fixtures",
-                        "native_smoke",
-                        "lifecycle_preservation",
-                        "native_optimization",
-                        "release_policy",
-                    )
-                },
-            })
         else:
-            observation = _hermes_observation(template, candidate, artifact)
+            # Fabricate only the missing Hermes observation; the shared hash is
+            # applied below so the assembler exercises a unified payload.
+            observation = _hermes_observation(template, candidate, "0" * 64)
+        observation.update({
+            "source_commit": candidate,
+            "working_tree_clean": True,
+            "release_eligible": True,
+            "contract_date": dt.date.today().isoformat(),
+            "certification": {
+                key: copy.deepcopy(template[key])
+                for key in (
+                    "required_outcomes",
+                    "fixtures",
+                    "native_smoke",
+                    "lifecycle_preservation",
+                    "native_optimization",
+                    "release_policy",
+                )
+            },
+        })
+        observations.append((directory, source if source.is_file() else None, observation))
+    # Native observations are captured independently; the test harness normalizes
+    # them to one payload so it exercises the assembler rather than the capture.
+    artifact = next(obs["prepared_payload_sha256"] for _, _, obs in observations if obs["prepared_payload_sha256"] != "0" * 64)
+    for directory, _source, observation in observations:
+        observation["prepared_payload_sha256"] = artifact
         destination = evidence_root / directory / "windows-native.json"
         destination.parent.mkdir(parents=True)
         destination.write_text(json.dumps(observation), encoding="utf-8")

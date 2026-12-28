@@ -87,8 +87,8 @@ that parse `adr-doctor` output now also report `pi-package`, `pi-mcp-bridge`,
 A minor release that brings ADR Kit natively to Hermes Agent and repairs a
 regression from v0.61.1: the session hooks wrote index files into projects that
 never adopted ADR Kit. Upgrade if you run v0.61.1 and work in more than one
-project. Hermes and OMP are native clients with certification in progress; it
-follows in the first release whose native evidence passes (ADR-052).
+project. Hermes is certified on Windows from a native record; OMP certification
+is in progress and follows in the first release whose native evidence passes (ADR-052).
 
 **Upgrading.** On Windows, start a new Codex session and review the changed ADR
 Kit hooks with `/hooks`. Scripts that read `adr-doctor` output by check id need
@@ -106,8 +106,8 @@ release.
   and the installer copies the plugin to `$HERMES_HOME/plugins/adr-kit`,
   enables it with `hermes plugins enable` and registers the MCP server. The
   registry, simulated evidence, support matrix, installer and `adr-doctor`
-  know `hermes-cli`. Hermes is not certified yet: that waits for a passing
-  native Hermes record (ADR-048). Declared degradations: deferred tool context and missing
+  know `hermes-cli`. Hermes is certified on Windows from
+  `tests/certification/hermes/windows-native.json` (ADR-048). Declared degradations: deferred tool context and missing
   plan-exit, subagent and pre-compact moments.
 - `@rvdbreemen/adr-kit` is held as a name-holder package under `npm/adr-kit/`
   (package.json, README, LICENSE; no code) so the scoped npm name cannot be

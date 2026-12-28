@@ -109,7 +109,7 @@ del _SAVED_SYS_PATH
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="adr-doctor",
-        description="Check ADR state and Claude/Codex/Copilot integration.",
+        description="Check ADR state and Claude/Codex/Copilot/Hermes integration.",
     )
     parser.add_argument("adr_dir", nargs="?", default="docs/adr")
     parser.add_argument("--repo-root")

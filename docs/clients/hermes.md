@@ -6,11 +6,9 @@ The plugin is a thin bridge over the shared Python engines: every ADR decision
 still runs in `hooks/adr-hook.py`, prompt rendering in `bin/adr-llm.py` and the
 seven read-only queries in the `adr-kit` MCP server. ADR-051 accepts Hermes as
 the fifth certified client with the id `hermes-cli`, amending ADR-010's client
-list. Certification is in progress: Hermes is in `clients/capabilities.json`,
-the automatic installer, `adr-doctor` and the generated
-[client support matrix](../client-support.md), but no native Hermes record
-exists yet, so Hermes is not claimed as certified (ADR-048). A passing record
-closes the certification.
+list. Hermes is **certified on Windows** from the native record in
+`tests/certification/hermes/windows-native.json` (ADR-048); macOS and Linux
+remain best-effort until a record is captured for each.
 
 Verified on Hermes Agent v1.0.8, Windows.
 

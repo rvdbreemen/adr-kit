@@ -210,9 +210,11 @@ def validate_hermes(client: Client, runner: Runner) -> None:
 
 
 def uninstall_hermes(client: Client, *, dry_run: bool, runner: Runner) -> None:
+    # `hermes mcp remove` is interactive and hangs when stdin is DEVNULL; use
+    # the non-interactive `config unset` equivalent instead (ADR-051).
     commands = [
         [client.executable, "plugins", "remove", PLUGIN_NAME],
-        [client.executable, "mcp", "remove", PLUGIN_NAME],
+        [client.executable, "config", "unset", f"mcp_servers.{PLUGIN_NAME}"],
     ]
     for command in commands:
         result = _invoke(client, command, dry_run=dry_run, runner=runner)
