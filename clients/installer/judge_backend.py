@@ -33,6 +33,7 @@ HOST_CLIENT_IDS = {
     "copilot": "github-copilot-cli",
     "pi": "pi-cli",
     "omp": "omp-cli",
+    "hermes": "hermes-cli",
 }
 
 

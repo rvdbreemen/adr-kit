@@ -64,9 +64,11 @@ from adr_format import (
 from adr_schema import (
     DATE_RE,
     VALID_STATUSES,
+    FrontmatterError,
     migrate_text,
     parse_frontmatter,
     render_frontmatter,
+    replace_related,
     split_frontmatter,
 )
 
@@ -1110,17 +1112,28 @@ def command_relate(args) -> List[str]:
         verb = "not related" if args.remove else "already related"
         return [f"{left_id} and {right_id} are {verb}; nothing to do"]
 
-    # Only the frontmatter changes. A cross-reference is not a status transition,
+    # Only the related field changes. A cross-reference is not a status transition,
     # so nothing goes into status_history: an entry here was signed with the
     # machine signer for an edit that person did not make, and on a record with no
     # Status History it first invented one, with a "recovered" entry (TASK-243).
     # With no history entry there is no actor to sign, so no signer is resolved.
     changes: List[Tuple[Path, str]] = []
-    for path, data, body in (
-        (left_path, left_data, left_body),
-        (right_path, right_data, right_body),
+    for path, data, body, changed in (
+        (left_path, left_data, left_body, left_changed),
+        (right_path, right_data, right_body, right_changed),
     ):
-        changes.append((path, render_frontmatter(data) + body))
+        if not changed:
+            continue
+        source = path.read_text(encoding="utf-8")
+        if split_frontmatter(source)[0] is None:
+            # A legacy record gets its first frontmatter; there is none to keep.
+            changes.append((path, render_frontmatter(data) + body))
+        else:
+            try:
+                updated = replace_related(source, data.get("related") or [])
+            except FrontmatterError as exc:
+                raise AdrLifecycleError(f"{path}: {exc}") from exc
+            changes.append((path, updated))
     _commit_lifecycle_changes(adr_dir, changes)
     joiner = "no longer related to" if args.remove else "related to"
     return [
@@ -1597,8 +1610,7 @@ def build_parser() -> argparse.ArgumentParser:
         "relate",
         help=(
             "record a cross-reference between two ADRs on both sides at once; it "
-            "changes only the related frontmatter, so --changed-by, --reason and "
-            "--date are accepted and ignored"
+            "changes only the related frontmatter field"
         ),
     )
     relate.add_argument("adr")
@@ -1608,7 +1620,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="drop the cross-reference from both sides instead of adding it",
     )
-    add_common_args(relate)
+    relate.add_argument("--adr-dir", default="docs/adr", help="ADR directory")
+    for option in ("--date", "--changed-by", "--reason"):
+        relate.add_argument(
+            option, default=None, help="accepted and ignored; relate writes no status history"
+        )
 
     supersede = sub.add_parser("supersede", help="supersede an ADR by another ADR")
     supersede.add_argument("old")

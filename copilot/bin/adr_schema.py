@@ -119,7 +119,8 @@ def split_frontmatter(text: str) -> Tuple[Optional[str], str]:
     the original text unchanged.
     """
     lines = text.splitlines(keepends=True)
-    if not lines or lines[0].strip() != "---":
+    # A BOM an editor left must not hide the frontmatter from every reader.
+    if not lines or lines[0].lstrip("\ufeff").strip() != "---":
         return None, text
     for idx in range(1, len(lines)):
         if lines[idx].strip() == "---":
@@ -310,6 +311,63 @@ def render_frontmatter(data: Dict) -> str:
     lines.append("---")
     lines.append("")
     return "\n".join(lines)
+
+
+def replace_related(text: str, related: List[str]) -> str:
+    """Return `text` with only the `related` items of its frontmatter changed.
+
+    render_frontmatter() normalizes every field: comments go and values it does
+    not model, such as an inline list, become strings. A cross-reference may not
+    cost the author any of that (TASK-258), so this adds and drops item lines and
+    leaves every other line alone, comments between the items included.
+    """
+    raw, _body = split_frontmatter(text)
+    if raw is None:
+        raise FrontmatterError("no frontmatter to update")
+    start = len(text.splitlines(keepends=True)[0])
+    lines = raw.splitlines(keepends=True)
+    # The same reading of a key as parse_frontmatter(), indented ones included.
+    keys = [
+        "" if line.strip().startswith(("#", "- ")) else line.partition(":")[0].strip()
+        for line in lines
+    ]
+    if keys.count("related") > 1:
+        raise FrontmatterError("`related` is declared twice; merge the two lists first")
+
+    if "related" in keys:
+        at = keys.index("related")
+        end = next((n for n in range(at + 1, len(lines)) if keys[n]), len(lines))
+        block = lines[at + 1:end]
+        indent = lines[at][: len(lines[at]) - len(lines[at].lstrip())]
+    else:
+        # The place render_frontmatter() gives it: after the canonical fields.
+        at = end = keys.index("superseded_by") + 1 if "superseded_by" in keys else len(lines)
+        block = []
+        near = lines[at - 1] if at else ""
+        indent = near[: len(near) - len(near.lstrip(" "))] if "superseded_by" in keys else ""
+
+    kept: List[str] = []
+    present = set()
+    last_item = 0
+    item_indent = indent + "  "
+    for line in block:
+        stripped = line.strip()
+        if stripped.startswith("- "):
+            item = str(_parse_scalar(stripped[2:]))
+            item = _normalize_adr_id(item) or item
+            if item not in related or item in present:
+                continue
+            present.add(item)
+            item_indent = line[: len(line) - len(line.lstrip())]
+            kept.append(line)
+            last_item = len(kept)
+        else:
+            kept.append(line)
+    kept[last_item:last_item] = [
+        f"{item_indent}- {_render_scalar(item)}\n" for item in related if item not in present
+    ]
+    lines[at:end] = ([f"{indent}related:\n"] if related else []) + kept
+    return text[:start] + "".join(lines) + text[start + len(raw):]
 
 
 def canonicalize_frontmatter(existing: Dict, inferred: Dict) -> Dict:

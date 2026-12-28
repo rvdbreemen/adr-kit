@@ -6,8 +6,8 @@ from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 
-ClientId = Literal["claude", "codex", "copilot", "pi", "omp"]
-CLIENT_IDS: tuple[ClientId, ...] = ("claude", "codex", "copilot", "pi", "omp")
+ClientId = Literal["claude", "codex", "copilot", "hermes", "pi", "omp"]
+CLIENT_IDS: tuple[ClientId, ...] = ("claude", "codex", "copilot", "hermes", "pi", "omp")
 
 
 @dataclass(frozen=True)
@@ -52,12 +52,12 @@ SPECS = {
             "native-manager-deferred",
         ),
         ClientSpec(
-            "omp",
-            "omp-cli",
-            "omp",
-            "rvdbreemen-adr-kit",
-            ".claude-plugin/plugin.json",
-            "omp plugin",
+            "hermes",
+            "hermes-cli",
+            "Hermes Agent",
+            "rvdbreemen-adr-kit-hermes",
+            "hermes/plugin.yaml",
+            "hermes plugins",
             "native-manager-deferred",
         ),
         ClientSpec(
@@ -67,6 +67,15 @@ SPECS = {
             "rvdbreemen-adr-kit-pi",
             "package.json",
             "pi install",
+            "native-manager-deferred",
+        ),
+        ClientSpec(
+            "omp",
+            "omp-cli",
+            "omp",
+            "rvdbreemen-adr-kit",
+            ".claude-plugin/plugin.json",
+            "omp plugin",
             "native-manager-deferred",
         ),
     )

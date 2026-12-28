@@ -71,6 +71,8 @@ def _codex_trusted_hooks() -> list[str]:
 def _native_deep(root: Path, name: str, executable: str) -> dict:
     if name in {"claude", "codex"}:
         command = [executable, "plugin", "list", "--json"]
+    elif name == "hermes":
+        command = [executable, "plugins", "list", "--json"]
     elif name == "pi":
         command = [executable, "list", "--approve"]
     else:

@@ -22,6 +22,7 @@ _DIRECTORIES = {
     "claude-code-cli": "claude",
     "codex-cli": "codex",
     "github-copilot-cli": "copilot",
+    "hermes-cli": "hermes",
     "omp-cli": "omp",
 }
 
@@ -38,7 +39,12 @@ def native_evidence_paths(platform: str = "windows") -> tuple[tuple[str, str], .
         (client, f"{directory}/{platform}-native.json")
         for client, directory in _DIRECTORIES.items()
     )
+
 NATIVE_LIFECYCLE = {
+    "hermes-cli": {
+        "install", "list", "disable", "enable", "no_op_update", "uninstall",
+        "reinstall",
+    },
     "claude-code-cli": {
         "marketplace_add", "install", "list", "disable", "enable",
         "no_op_update", "uninstall", "reinstall",

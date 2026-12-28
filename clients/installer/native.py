@@ -14,6 +14,8 @@ from typing import Callable, Mapping, Sequence
 
 from .contracts import CLIENT_IDS, SPECS
 from .detection import Client
+from .hermes import install_hermes, uninstall_hermes, validate_hermes
+from .hermes import install_hermes, uninstall_hermes, validate_hermes
 from .payload import PREPARED_MARKER
 from .pi_native import install_pi as _install_pi
 from .omp_native import install_omp as _install_omp, uninstall_omp
@@ -295,7 +297,10 @@ def install_omp(client, source, dry_run, runner, desired_version=None):
     _install_omp(client, source, dry_run, runner, desired_version, invoke=invoke)
 
 
-INSTALLERS = {"claude": install_claude, "codex": install_codex, "copilot": install_copilot, "pi": install_pi, "omp": install_omp}
+INSTALLERS = {
+    "claude": install_claude, "codex": install_codex, "copilot": install_copilot,
+    "hermes": install_hermes, "pi": install_pi, "omp": install_omp,
+}
 
 
 def restore_previous_install(
@@ -318,6 +323,8 @@ def restore_previous_install(
 
 
 def validate_install(name: str, client: Client, runner: Runner) -> None:
+    if name == "hermes":
+        return validate_hermes(client, runner)
     if name == "pi":
         from .pi_native import validate_pi_install
 
@@ -344,6 +351,8 @@ def validate_install(name: str, client: Client, runner: Runner) -> None:
 
 
 def uninstall_client(client: Client, *, dry_run: bool, runner: Runner) -> None:
+    if client.name == "hermes":
+        return uninstall_hermes(client, dry_run=dry_run, runner=runner)
     name, marketplace = client.name, MARKETPLACES[client.name]
     plugin_id = f"adr-kit@{marketplace}"
     if name == "pi":

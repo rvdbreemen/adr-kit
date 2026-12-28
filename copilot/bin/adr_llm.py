@@ -68,8 +68,8 @@ DEFAULT_BACKEND = BACKEND_HOST
 # and writes only the answer to stdout. `--no-extensions` keeps adr-kit's own
 # OMP extension from firing inside a judging call, `--no-session` keeps the
 # call out of the user's session list, and `--no-tools` keeps the judge a pure
-# text answer. ADR-050 makes OMP a certified client; certification lands in
-# v0.62.0.
+# text answer. ADR-050 makes OMP a certified client once its native
+# record passes.
 HOST_COMMANDS = {
     "claude-code-cli": ["claude", "-p"],
     "codex-cli": ["codex", "exec"],
@@ -77,6 +77,7 @@ HOST_COMMANDS = {
     "opencode-cli": ["opencode", "run", "--pure"],
     "omp-cli": ["omp", "-p", "--no-extensions", "--no-session", "--no-tools"],
     "pi-cli": ["pi", "-p", "--no-extensions", "--no-session", "--no-tools"],
+    "hermes-cli": ["hermes", "chat", "--query-file", "-", "--oneshot", "--quiet"],
 }
 
 # Machine-local, gitignored sibling of .adr-kit.json. Neither entry point can

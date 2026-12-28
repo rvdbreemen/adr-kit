@@ -30,6 +30,8 @@ REQUIRED_INSTALL_FILES = (
     "copilot/plugin.json",
     "copilot/hooks.json",
     "copilot/.mcp.json",
+    "hermes/plugin.yaml",
+    "hermes/__init__.py",
     "hooks/hooks.json",
     "hooks/run-hook.cmd",
     "bin/adr-mcp",

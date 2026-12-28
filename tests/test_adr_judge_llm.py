@@ -1049,6 +1049,7 @@ def test_no_host_command_carries_a_model_flag():
     assert set(aj.HOST_COMMANDS) == {
         "claude-code-cli", "codex-cli", "github-copilot-cli", "opencode-cli", "omp-cli",
         "pi-cli",
+        "hermes-cli",
     }
     for client, command in aj.HOST_COMMANDS.items():
         flags = [token for token in command if token.startswith("-")]

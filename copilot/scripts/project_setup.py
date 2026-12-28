@@ -21,6 +21,7 @@ CLIENT_FILES = {
     "codex": (Path("AGENTS.md"), "CODEX"),
     "claude": (Path("CLAUDE.md"), "CLAUDE"),
     "copilot": (Path(".github/copilot-instructions.md"), "COPILOT"),
+    "hermes": (Path("AGENTS.md"), "HERMES"),
     "pi": (Path("AGENTS.md"), "PI"),
     "omp": (Path("AGENTS.md"), "OMP"),
 }
@@ -55,6 +56,10 @@ def marker_block(client: str) -> str:
             "new decisions, and `/adr-kit:judge` before commit."
         ),
         "copilot": (
+            "Use the ADR Kit context, ADR authoring, and judge prompts before "
+            "implementation, architectural decisions, and commit."
+        ),
+        "hermes": (
             "Use the ADR Kit context, ADR authoring, and judge prompts before "
             "implementation, architectural decisions, and commit."
         ),

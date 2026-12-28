@@ -1,0 +1,22 @@
+{
+  "name": "@rvdbreemen/adr-kit",
+  "version": "0.62.0",
+  "description": "Name-holder package for ADR Kit. The toolkit lives in the GitHub repository; the OpenCode plugin is published as @rvdbreemen/adr-kit-opencode.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rvdbreemen/adr-kit.git"
+  },
+  "homepage": "https://github.com/rvdbreemen/adr-kit",
+  "bugs": {
+    "url": "https://github.com/rvdbreemen/adr-kit/issues"
+  },
+  "author": "Robert van den Breemen",
+  "files": [
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

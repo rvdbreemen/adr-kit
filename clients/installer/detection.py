@@ -168,6 +168,7 @@ def detailed_detection(
             "copilot": "COPILOT_HOME",
             "pi": "PI_CODING_AGENT_DIR",
             "omp": "OMP_HOME",
+            "hermes": "HERMES_HOME",
         }[name]
         marker = current[1] if current else {}
         source = marker.get("source") if isinstance(marker.get("source"), str) else None

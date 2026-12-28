@@ -121,7 +121,11 @@ class _SlowBackend(adr_llm.LLMBackend):
 
     def judge(self, prompt, timeout_s, adr_id):
         self.timeouts.append(timeout_s)
-        time.sleep(timeout_s)
+        # sleep() can return a clock tick early on Windows. The 15 ms that left
+        # was enough for the pass to start one more call.
+        until = time.monotonic() + timeout_s
+        while time.monotonic() < until:
+            time.sleep(0.005)
         return None
 
 

@@ -10,7 +10,9 @@ from __future__ import annotations
 import datetime as dt
 import re
 
-CLIENTS = ("claude-code-cli", "codex-cli", "github-copilot-cli", "omp-cli")
+CLIENTS = (
+    "claude-code-cli", "codex-cli", "github-copilot-cli", "hermes-cli", "omp-cli",
+)
 PLATFORMS = ("windows", "macos", "linux")
 OUTCOMES = {
     "workflow-discovery", "task-context", "edit-governance", "mcp",
@@ -56,7 +58,7 @@ def validate(bundle: object, candidate: str, release_candidate: bool, max_age_da
         errors.append("bundle contract date is invalid")
     records = bundle.get("records")
     if not isinstance(records, list) or [record.get("client") for record in records] != list(CLIENTS):
-        return errors + ["records must contain exactly the certified clients in canonical order"]
+        return errors + ["records must contain exactly the native clients in canonical order"]
     for record in records:
         client = record["client"]
         prefix = f"{client}"

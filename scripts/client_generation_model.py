@@ -9,7 +9,7 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-CLIENT_IDS = ("claude-code-cli", "codex-cli", "github-copilot-cli")
+CLIENT_IDS = ("claude-code-cli", "codex-cli", "github-copilot-cli", "hermes-cli")
 WORKFLOW_IDS = (
     "adr",
     "audit",
@@ -47,6 +47,7 @@ HOOK_RUNTIME_FILES = (
     "hooks/adapters/claude.py",
     "hooks/adapters/codex.py",
     "hooks/adapters/copilot.py",
+    "hooks/adapters/hermes.py",
 )
 # The modules bin/ entrypoints import from OUTSIDE bin/. Mirrored at their own
 # relative paths, because bin/adr-doctor resolves them by appending ROOT and

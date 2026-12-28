@@ -135,7 +135,7 @@ Bun harness against a fixture project.
 
 ## Support boundary
 
-Until v0.62.0, OMP has a native extension but no entry in
+Until that work lands, OMP has a native extension but no entry in
 `clients/capabilities.json`, the installer, the native doctor, the evidence
 bundle or the release gate, and it does not yet claim those clients' update,
 rollback, doctor or certification guarantees. ADR-050 fixes what certification

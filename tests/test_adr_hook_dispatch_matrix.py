@@ -46,6 +46,8 @@ TREES = {
     "claude-code-cli": REPO_ROOT / "hooks",
     "codex-cli": REPO_ROOT / "codex" / "hooks",
     "github-copilot-cli": REPO_ROOT / "copilot" / "hooks",
+    # The Hermes plugin drives the canonical hook tree; there is no mirror tree.
+    "hermes-cli": REPO_ROOT / "hooks",
 }
 
 # One payload per manifest event id, shaped like the client sends it. The

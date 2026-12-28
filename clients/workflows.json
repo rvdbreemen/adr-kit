@@ -22,6 +22,13 @@
       "skill_root": "copilot/skills",
       "prompt_root": "prompts/github-copilot-cli",
       "invocation": "adr-kit:{workflow}"
+    },
+    "hermes-cli": {
+      "label": "Hermes",
+      "skill_mode": "canonical-rich",
+      "skill_root": "skills",
+      "prompt_root": "prompts/hermes-cli",
+      "invocation": "/adr-kit-{workflow}"
     }
   },
   "workflows": [

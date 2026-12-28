@@ -13,6 +13,7 @@ related:
   - "ADR-036"
   - "ADR-041"
   - "ADR-050"
+  - "ADR-051"
 topics:
   - "llm layers"
   - "default install"

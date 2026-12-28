@@ -28,6 +28,7 @@ DEFAULTS: dict[str, Any] = {
         "copilot": {"enabled": None},
         "pi": {"enabled": None},
         "omp": {"enabled": None},
+        "hermes": {"enabled": None},
     },
     "doctor": {
         "auto_repair": True,

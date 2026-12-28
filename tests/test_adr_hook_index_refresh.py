@@ -209,6 +209,78 @@ def test_a_missing_json_index_is_reported_and_regenerated(tmp_path):
     assert "ADR-001" in index.read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("boms", [1, 2])
+def test_a_bom_before_the_payload_does_not_silence_the_hook(tmp_path, boms):
+    raw = json.dumps({"prompt": "é→漢", "cwd": str(tmp_path)}, ensure_ascii=False)
+    envelope = CORE.parse_payload(
+        b"\xef\xbb\xbf" * boms + raw.encode("utf-8"), "codex-cli", "user-prompt-submit"
+    )
+    assert envelope is not None
+    assert envelope.prompt == "é→漢"
+
+
+def _tree(root: Path) -> dict[str, bytes]:
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in root.rglob("*") if path.is_file()
+    }
+
+
+# TASK-256: a missing index is only a stale index in a project that uses ADR Kit.
+# Plain ADR files plus a hand-written README are how every other ADR tool looks.
+@pytest.mark.parametrize("legacy_layout", [False, True])
+@pytest.mark.parametrize("event", ["SessionStart", "UserPromptSubmit", "PreToolUse"])
+def test_a_project_that_never_adopted_the_kit_is_left_alone(tmp_path, event, legacy_layout):
+    adr_dir = tmp_path / "adr" if legacy_layout else tmp_path / "docs" / "adr"
+    adr_dir.mkdir(parents=True)
+    (adr_dir / "ADR-001-use-postgres.md").write_text(_ADR, encoding="utf-8")
+    (adr_dir / "README.md").write_text("# Our decisions\n\nHand written.\n", encoding="utf-8")
+    # The hook writes this one itself on first contact, so it proves nothing.
+    (adr_dir / ".adr-kit.local.json").write_text("{}", encoding="utf-8")
+    before = _tree(tmp_path)
+
+    assert CORE.refresh_index(tmp_path, event) == ""
+    assert _tree(tmp_path) == before
+
+
+@pytest.mark.parametrize("marker, content", [
+    ("docs/adr/ADR-INDEX.md", "stale"),
+    ("docs/adr/.adr-kit.json", "{}"),
+    (".adr-kit.json", "{}"),
+    (".adr-kit/ADR-guide.md", "guide"),
+    (".claude/adr-kit-guide.md", "guide"),
+    (".agents/adr-kit-guide.md", "guide"),
+    ("docs/adr/README.md", "# Ours\n\n<!-- adr-kit-index:begin -->\n<!-- adr-kit-index:end -->\n"),
+])
+def test_each_adoption_marker_allows_a_missing_index_to_be_repaired(tmp_path, marker, content):
+    adr_dir = tmp_path / "docs" / "adr"
+    adr_dir.mkdir(parents=True)
+    (adr_dir / "ADR-001-use-postgres.md").write_text(_ADR, encoding="utf-8")
+    path = tmp_path / marker
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+    assert CORE.refresh_index(tmp_path, "SessionStart") == ""
+    assert "ADR-001" in (adr_dir / "ADR-INDEX.json").read_text(encoding="utf-8")
+
+
+def test_a_first_adr_written_from_the_kit_template_is_adoption(tmp_path):
+    """ADR-021's common case, on the project's first record: no index exists yet."""
+    adr_dir = tmp_path / "docs" / "adr"
+    adr_dir.mkdir(parents=True)
+    history = (
+        "## Status History\n\n```yaml\nstatus_history:\n  - date: 2026-08-05\n"
+        "    status: Accepted\n    changed_via: adr-kit\n```\n\n"
+    )
+    (adr_dir / "ADR-001-use-postgres.md").write_text(
+        _ADR.replace("## Context and", history + "## Context and", 1), encoding="utf-8"
+    )
+
+    assert "stale" in CORE.refresh_index(tmp_path, "PreToolUse")
+    assert CORE.refresh_index(tmp_path, "SessionStart") == ""
+    assert "ADR-001" in (adr_dir / "ADR-INDEX.json").read_text(encoding="utf-8")
+
+
 def test_an_empty_adr_directory_does_not_trigger_index_recovery(tmp_path):
     adr_dir = tmp_path / "docs" / "adr"
     adr_dir.mkdir(parents=True)

@@ -14,6 +14,7 @@ related:
   - "ADR-044"
   - "ADR-045"
   - "ADR-046"
+  - "ADR-051"
 topics:
   - "context injection"
   - "fail open"

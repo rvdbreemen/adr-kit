@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/rvdbreemen/adr-kit/schemas/client-capabilities.schema.json",
-  "title": "ADR Kit native client capability registry",
-  "description": "Versioned capability and evidence references for Claude Code CLI, Codex CLI, GitHub Copilot CLI and OMP.",
+  "title": "ADR Kit native-client capability registry",
+  "description": "Versioned capability and evidence references for Claude Code CLI, Codex CLI, GitHub Copilot CLI and Hermes.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -35,6 +35,7 @@
             "claude-code-cli",
             "codex-cli",
             "github-copilot-cli",
+            "hermes-cli",
             "omp-cli"
           ]
         },
@@ -89,8 +90,8 @@
     },
     "clients": {
       "type": "array",
-      "minItems": 4,
-      "maxItems": 4,
+      "minItems": 5,
+      "maxItems": 5,
       "uniqueItems": true,
       "items": {
         "$ref": "#/$defs/client"
@@ -135,6 +136,21 @@
             "properties": {
               "id": {
                 "const": "github-copilot-cli"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "const": "hermes-cli"
               }
             }
           },
@@ -427,6 +443,7 @@
             "claude-code-cli",
             "codex-cli",
             "github-copilot-cli",
+            "hermes-cli",
             "omp-cli"
           ]
         },

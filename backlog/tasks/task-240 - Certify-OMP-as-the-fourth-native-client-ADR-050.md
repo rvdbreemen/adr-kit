@@ -46,4 +46,6 @@ ADR-050 (Accepted 2026-10-21) makes omp-cli the fourth certified client, amendin
 
 <!-- SECTION:NOTES:BEGIN -->
 Remaining: AC6 needs a real clean-tree native observation at tests/certification/omp/windows-native.json bound to the candidate commit (the committed file is a non-release placeholder).
+
+2026-12-22: v0.62.0 is no longer reserved for this work (ADR-052). Certification ships in the first release whose native OMP record passes.
 <!-- SECTION:NOTES:END -->
