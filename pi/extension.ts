@@ -264,7 +264,13 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
     let timer: ReturnType<typeof setTimeout> | undefined
     const timedOut = new Promise<null>((resolveTimeout) => {
       timer = setTimeout(() => {
-        try { child.kill() } catch { /* fail open */ }
+        // SIGTERM is not enough: a hook that ignores it must not hold the event.
+        try { child.kill("SIGKILL") } catch { /* fail open */ }
+        // Drop the pipes and unref the child so an abandoned hook cannot keep
+        // this process alive after the handler has returned.
+        try { child.stdout?.destroy() } catch { /* fail open */ }
+        try { child.stdin?.destroy() } catch { /* fail open */ }
+        try { child.unref() } catch { /* fail open */ }
         resolveTimeout(null)
       }, timeoutMs)
     })
