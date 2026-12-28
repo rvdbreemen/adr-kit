@@ -6,7 +6,7 @@
 | Claude Code CLI | CLI | pass | not-run | not-run | simulated only |
 | Codex CLI | CLI | pass | not-run | not-run | simulated only |
 | GitHub Copilot CLI | CLI | pass | not-run | not-run | simulated only |
-| Hermes | CLI | pass | not-run | not-run | certified |
+| Hermes | CLI | pass | not-run | not-run | simulated only |
 | OMP (oh-my-pi) | CLI | pass | not-run | not-run | simulated only |
 
 ## Lifecycle retrieval support
