@@ -1043,6 +1043,19 @@ def _select_question(unresolved: List[Dict], wanted: Optional[str]):
     return matches[0]
 
 
+def command_note(args) -> List[str]:
+    """Append a decision note outside the ADR lifecycle, or list open notes."""
+    _load_sibling("adr_notes")
+    from adr_notes import append_note, open_notes
+
+    adr_dir = Path(args.adr_dir)
+    if args.list_notes:
+        notes = open_notes(adr_dir)
+        return [f"{n['date']} - {n['text']}" for n in notes] or ["no open decision notes"]
+    path = append_note(adr_dir, args.text, when=args.date)
+    return [f"decision note recorded in {path}"]
+
+
 def command_relate(args) -> List[str]:
     """Write a cross-reference on both sides, or remove it from both.
 
@@ -1626,6 +1639,12 @@ def build_parser() -> argparse.ArgumentParser:
             option, default=None, help="accepted and ignored; relate writes no status history"
         )
 
+    note = sub.add_parser("note", help="park a one-line decision note outside the ADR lifecycle")
+    note.add_argument("text", nargs="?", default="", help="one-line note text")
+    note.add_argument("--adr-dir", default="docs/adr", help="ADR directory")
+    note.add_argument("--date", default=None, help="override the note date (YYYY-MM-DD)")
+    note.add_argument("--list", dest="list_notes", action="store_true", help="list open notes")
+
     supersede = sub.add_parser("supersede", help="supersede an ADR by another ADR")
     supersede.add_argument("old")
     supersede.add_argument("--by", required=True, help="successor ADR id")
@@ -1670,6 +1689,8 @@ def main(argv: List[str] | None = None) -> int:
             )
         elif args.command == "answer":
             lines = command_answer(args)
+        elif args.command == "note":
+            lines = command_note(args)
         elif args.command == "relate":
             lines = command_relate(args)
         elif args.command == "supersede":

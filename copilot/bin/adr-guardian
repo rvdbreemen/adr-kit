@@ -1036,18 +1036,48 @@ def cmd_state(args: argparse.Namespace) -> int:
     """Print current state JSON to stdout. Always exits 0."""
     adr_dir = _find_adr_dir()
     if adr_dir is None:
-        if args.state_dir:
-            state_path = Path(args.state_dir) / ".adr-kit-state.json"
-        else:
-            json.dump(json.loads(json.dumps(DEFAULT_STATE)), sys.stdout, indent=2)
-            sys.stdout.write("\n")
-            return 0
-    else:
-        state_path = adr_dir / ".adr-kit-state.json"
-        if args.state_dir:
-            state_path = Path(args.state_dir) / ".adr-kit-state.json"
+        target = Path.cwd() / "docs" / "adr"
+        state_path = (
+            Path(args.state_dir) / ".adr-kit-state.json"
+            if args.state_dir else adr_dir
+        )
+        state = json.loads(json.dumps(DEFAULT_STATE)) if state_path is None else _load_state(state_path)
+        try:
+            _load_sibling("adr_notes")
+            from adr_notes import open_notes
+
+            state = dict(state)
+            state["open_notes"] = len(open_notes(target)) if target.is_dir() else 0
+        except Exception:
+            pass
+        json.dump(state, sys.stdout, indent=2)
+        sys.stdout.write("\n")
+        return 0
+    state_path = adr_dir / ".adr-kit-state.json"
+    if args.state_dir:
+        state_path = Path(args.state_dir) / ".adr-kit-state.json"
 
     state = _load_state(state_path)
+    try:
+        _load_sibling("adr_notes")
+        from adr_notes import open_notes
+
+        target = adr_dir if adr_dir is not None else _find_adr_dir()
+        state = dict(state) if isinstance(state, dict) else {}
+        state["open_notes"] = len(open_notes(target)) if target is not None else 0
+    except Exception:
+        pass
+    try:
+        _load_sibling("adr_citations")
+        from adr_citations import run as run_citations
+
+        if adr_dir is not None:
+            found = run_citations(adr_dir.parent.parent if adr_dir.parent.name == "docs" else Path.cwd(), adr_dir)
+            state["stale_citations"] = [
+                item for item in found if item["kind"] in {"superseded", "historical"}
+            ]
+    except Exception:
+        pass
     json.dump(state, sys.stdout, indent=2)
     sys.stdout.write("\n")
     return 0

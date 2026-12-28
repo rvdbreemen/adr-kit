@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""adr-atlas: render a self-contained offline HTML decision atlas (TASK-251).
+
+Reads docs/adr/ADR-INDEX.json and the ADR files it names and writes one HTML
+file with a timeline, supersession chains, relationships and a searchable list
+of every ADR including its full text. No server, no CDN, stdlib only, and the
+same input always produces byte-identical output.
+
+Usage:
+  adr-atlas
+  adr-atlas --index docs/adr/ADR-INDEX.json --output docs/adr/ADR-ATLAS.html
+  adr-atlas --check        # exit 1 when the output is stale, writing nothing
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.machinery
+import importlib.util
+import sys
+from pathlib import Path
+
+
+def _load():
+    path = Path(__file__).with_name("adr_atlas.py")
+    loader = importlib.machinery.SourceFileLoader("adr_atlas", str(path))
+    spec = importlib.util.spec_from_loader("adr_atlas", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Render an offline HTML decision atlas.")
+    parser.add_argument("--index", default="docs/adr/ADR-INDEX.json", help="path to ADR-INDEX.json")
+    parser.add_argument("--output", default=None, help="output HTML path (default: ADR-ATLAS.html beside the index)")
+    parser.add_argument("--adr-dir", default=None, help="directory holding the ADR files (default: the index directory)")
+    parser.add_argument("--check", action="store_true", help="report drift without writing")
+    args = parser.parse_args(argv)
+
+    index_path = Path(args.index)
+    if not index_path.is_file():
+        print(f"adr-atlas: index not found: {index_path}", file=sys.stderr)
+        return 2
+    output = Path(args.output) if args.output else index_path.with_name("ADR-ATLAS.html")
+    adr_dir = Path(args.adr_dir) if args.adr_dir else index_path.parent
+    module = _load()
+    if args.check:
+        import json
+
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        rendered = module.render(index, adr_dir)
+        fresh = output.is_file() and output.read_text(encoding="utf-8") == rendered
+        print("adr-atlas: up to date" if fresh else f"adr-atlas: drift in {output}")
+        return 0 if fresh else 1
+    changed = module.build(index_path, output, adr_dir)
+    print(f"adr-atlas: {'wrote ' + str(output) if changed else 'unchanged ' + str(output)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

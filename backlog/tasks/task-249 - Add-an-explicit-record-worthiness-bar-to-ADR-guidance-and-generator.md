@@ -1,12 +1,13 @@
 ---
 id: TASK-249
 title: Add an explicit record-worthiness bar to ADR guidance and generator
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-20T22:33:57Z'
-updated_date: '2026-12-20T22:35:16Z'
+updated_date: '2026-12-28T21:18:41Z'
 field_updated_at:
-  content: '2026-12-20T22:35:16.271Z'
+  content: '2026-12-28T21:18:41.864Z'
+  status: '2026-12-28T21:18:41.864Z'
 labels: []
 dependencies: []
 priority: high
@@ -15,6 +16,10 @@ ordinal: 91000
 workflow_history:
   - at: '2026-12-20T22:33:57Z'
     status: To Do
+  - at: '2026-12-28T21:18:41Z'
+    from: To Do
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -25,7 +30,7 @@ Because adr-kit makes ADRs cheap to write (generator, grilling), the risk of noi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 .adr-kit/ADR-guide.md contains the worthiness bar with examples of what to record and what not to
-- [ ] #2 The generator agent, /adr-kit:adr and /adr-kit:grill apply the bar and can conclude 'no ADR needed'
-- [ ] #3 Change made in canonical files; build-client-adapters --check reports changed=0
+- [x] #1 .adr-kit/ADR-guide.md contains the worthiness bar with examples of what to record and what not to
+- [x] #2 The generator agent, /adr-kit:adr and /adr-kit:grill apply the bar and can conclude 'no ADR needed'
+- [x] #3 Change made in canonical files; build-client-adapters --check reports changed=0
 <!-- AC:END -->

@@ -627,6 +627,7 @@ def format_markdown(
         f"| With Enforcement | {we} ({ev_pct}% valid) |",
         f"| Enforcement coverage | {summary['coverage_pct']}% of Accepted"
         f" (llm_judge: {summary['llm_judge_pct']}%) |",
+        f"| Decision notes (open) | {summary.get('notes', 0)} |",
         f"| Floor coverage (ADR-004) | {summary['accepted_declarative']} declarative,"
         f" {summary['accepted_manual_review']} manual-review,"
         f" {summary['accepted_no_enforcement']} no block |",
@@ -764,6 +765,13 @@ def main() -> None:
 
     adrs = load_adr_set(adr_dir)
     summary = compute_summary(adrs)
+    try:
+        _load_sibling("adr_notes")
+        from adr_notes import open_notes
+
+        summary["notes"] = len(open_notes(adr_dir))
+    except Exception:
+        summary["notes"] = 0
     candidates = find_retirement_candidates(adrs)
     retrieval = run_retrieval_health(adr_dir)
 

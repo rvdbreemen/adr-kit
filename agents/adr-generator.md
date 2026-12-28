@@ -30,6 +30,13 @@ Not every decision needs an ADR. Use this decision tree:
 
 **Otherwise:** No ADR needed. Inline comments, PR descriptions, or commit messages suffice for implementation details.
 
+**Record-worthiness bar.** Record only what code, tests and existing docs
+cannot reliably explain. Weigh importance, breadth of impact, longevity,
+resistance to going stale and hiddenness; routine upgrades are not decisions;
+an existing ADR is no precedent for a similar one. Name the **veto test** — the
+concrete future change this ADR is meant to stop — and if you cannot name one,
+answer **"no ADR needed"**, pointing at where the reasoning lives instead.
+
 **Quick heuristics — ADR needed when:**
 - The decision would surprise a new team member 6 months from now
 - Reversing it would require significant rework (>1 sprint)
