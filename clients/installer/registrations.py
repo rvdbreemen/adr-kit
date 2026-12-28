@@ -156,7 +156,7 @@ def pi_installed_version(env: Mapping[str, str] | None = None) -> str | None:
 
     Delegates to the installer's reader so the path logic lives in one place.
     """
-    from .native import pi_installed_version as _read
+    from .pi_native import pi_installed_version as _read
 
     return _read()
 

@@ -116,10 +116,12 @@ def _drive(
     script = f"""
 const handlers = {{}};
 const mcpServers = {{}};
+const sentMessages = [];
 const pi = {{
   on(event, handler) {{ (handlers[event] ||= []).push(handler); }},
   registerMcpServer(name, config) {{ mcpServers[name] = config; }},
   setLabel() {{}},
+  sendMessage(message, options) {{ sentMessages.push({{ message, options }}); }},
 }};
 const mod = await import({json.dumps(extension)});
 mod.default(pi);
@@ -130,7 +132,7 @@ async function call(event, payload, ctx = main) {{
   for (const handler of handlers[event] || []) result = await handler(payload, ctx);
   return result ?? null;
 }}
-const out = {{ registered: Object.keys(handlers), mcpServers }};
+const out = {{ registered: Object.keys(handlers), mcpServers, sentMessages }};
 {steps}
 out.adrKitRoot = process.env.ADR_KIT_ROOT ?? null;
 console.log(JSON.stringify(out));
@@ -315,10 +317,16 @@ out.failed = await call("tool_result", {{ type: "tool_result", toolCallId: "2", 
 """,
     )
 
-    for moment in ("before", "after"):
-        assert out[moment]["additionalContext"].startswith("<adr-kit-context>"), out
-        assert "ADR-001" in out[moment]["additionalContext"], out
-        assert "block" not in out[moment]
+    # Pi's tool_call result can only block, so edit guidance is steered as a
+    # custom message; tool_result patches the result content instead.
+    assert out["before"] is None
+    assert any(
+        "ADR-001" in item["message"]["content"]
+        and item["message"]["content"].startswith("<adr-kit-context>")
+        for item in out["sentMessages"]
+    ), out
+    assert "block" not in out["after"]
+    assert "ADR-001" in out["after"]["content"][-1]["text"]
     assert out["failed"] is None
 
 
@@ -458,7 +466,8 @@ def test_the_fixture_runtime_root_answers_with_its_context(tmp_path):
         env={"ADR_KIT_ROOT": str(ROOT / "tests" / "fixtures" / "pi" / "minimal-root")},
     )
 
-    assert out["edit"]["additionalContext"] == "<adr-kit-context>\nfixture context\n</adr-kit-context>"
+    assert out["edit"] is None
+    assert out["sentMessages"][0]["message"]["content"] == "<adr-kit-context>\nfixture context\n</adr-kit-context>"
 
 
 @requires_bun
@@ -515,7 +524,7 @@ def test_a_project_path_with_spaces_is_quoted_correctly(tmp_path):
         "out.edit = await call(\"tool_call\", { type: \"tool_call\", toolCallId: \"1\", toolName: \"edit\", input: { path: \"src/thing.py\" } });",
     )
 
-    assert "ADR-001" in out["edit"]["additionalContext"]
+    assert "ADR-001" in out["sentMessages"][0]["message"]["content"]
 
 
 def test_the_extension_makes_no_network_calls():
@@ -523,3 +532,24 @@ def test_the_extension_makes_no_network_calls():
 
     for forbidden in ("fetch(", "node:http", "node:net", "https://"):
         assert forbidden not in source
+
+
+@requires_bun
+def test_instructions_are_appended_to_pis_string_system_prompt(tmp_path):
+    project = _project(tmp_path / "project")
+    out = _drive(
+        project,
+        tmp_path,
+        """
+out.start = await call("before_agent_start", {
+  type: "before_agent_start",
+  prompt: "Update the governed source path",
+  systemPrompt: "base prompt",
+});
+""",
+    )
+
+    system = out["start"]["systemPrompt"]
+    assert isinstance(system, str)
+    assert system.startswith("base prompt")
+    assert "<adr-kit-instructions>" in system

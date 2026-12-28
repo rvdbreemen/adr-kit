@@ -38,6 +38,7 @@
     "opencode/plugin.ts",
     "omp/extension.ts",
     "pi/extension.ts",
+    "prompts/pi-cli/*.md",
     "bin/adr",
     "bin/adr-*",
     "bin/*.py",

@@ -30,6 +30,7 @@ type ExtensionAPI = {
   on(event: string, handler: Handler): void
   registerMcpServer?(name: string, config: AnyRecord): void
   setLabel?(label: string): void
+  sendMessage?(message: AnyRecord, options?: AnyRecord): void
 }
 
 type HookProcess = {
@@ -311,10 +312,19 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
         if (result.context) parts.push(result.context)
       }
     }
-    const systemPrompt = Array.isArray(event.systemPrompt) ? event.systemPrompt : []
+    // Pi supplies the chained system prompt as a string; older harnesses and
+    // some wrappers hand over an array. Support both shapes.
+    const rawSystemPrompt = event.systemPrompt
     const output: AnyRecord = {}
-    if (!systemPrompt.some((item: unknown) => typeof item === "string" && item.includes(SYSTEM_MARKER))) {
-      output.systemPrompt = [...systemPrompt, STATIC_INSTRUCTIONS]
+    if (typeof rawSystemPrompt === "string") {
+      if (!rawSystemPrompt.includes(SYSTEM_MARKER)) {
+        output.systemPrompt = [rawSystemPrompt, STATIC_INSTRUCTIONS].filter(Boolean).join("\n\n")
+      }
+    } else {
+      const systemPrompt = Array.isArray(rawSystemPrompt) ? rawSystemPrompt : []
+      if (!systemPrompt.some((item: unknown) => typeof item === "string" && item.includes(SYSTEM_MARKER))) {
+        output.systemPrompt = [...systemPrompt, STATIC_INSTRUCTIONS]
+      }
     }
     const context = parts.join("\n\n").slice(0, MAX_CONTEXT_CHARS)
     if (context) {
@@ -336,7 +346,13 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
         PR_HOOK_TIMEOUT_MS,
       )
       if (result.denied) return { block: true, reason: result.reason || "ADR Kit blocked this pull-request command." }
-      return result.context ? { additionalContext: wrap(result.context) } : undefined
+      if (result.context) {
+        pi.sendMessage?.(
+          { customType: CONTEXT_MESSAGE_TYPE, content: wrap(result.context), display: false },
+          { deliverAs: "steer" },
+        )
+      }
+      return undefined
     }
     const toolName = WRITE_TOOLS[tool]
     const toolInput = toolName ? editInput(input) : undefined
@@ -348,7 +364,15 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
       { tool_name: toolName, tool_input: toolInput },
       DEFAULT_HOOK_TIMEOUT_MS,
     )
-    return result.context ? { additionalContext: wrap(result.context) } : undefined
+    // Pi's tool_call result can only block; it has no additional-context field.
+    // Deliver the guidance as a custom message steered after the current turn.
+    if (result.context) {
+      pi.sendMessage?.(
+        { customType: CONTEXT_MESSAGE_TYPE, content: wrap(result.context), display: false },
+        { deliverAs: "steer" },
+      )
+    }
+    return undefined
   })
 
   on("tool_result", async (event, ctx) => {
@@ -363,7 +387,10 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
       { tool_name: toolName, tool_input: toolInput },
       DEFAULT_HOOK_TIMEOUT_MS,
     )
-    return result.context ? { additionalContext: wrap(result.context) } : undefined
+    if (!result.context) return undefined
+    // tool_result patches the result content; it has no additionalContext.
+    const content = Array.isArray(event.content) ? event.content : []
+    return { content: [...content, { type: "text", text: wrap(result.context) }] }
   })
 
   on("session.compacting", async (_event, ctx) => {
