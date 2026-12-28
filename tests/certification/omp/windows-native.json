@@ -3,11 +3,11 @@
   "client": "omp-cli",
   "contract_date": "2026-12-28",
   "client_version": "omp/19.8.15",
-  "adr_kit_version": "0.36.0",
-  "source_commit": "994b239704c232c4baba47ab0d017721d9b86901",
-  "working_tree_clean": false,
-  "release_eligible": false,
-  "prepared_payload_sha256": "6675e2adf89616e205aea4ce770d09e793c12f1b4225784c332cea5b71381fd2",
+  "adr_kit_version": "0.63.0",
+  "source_commit": "a295051dd8372642ffb9c28dfb8c43386c10ec5d",
+  "working_tree_clean": true,
+  "release_eligible": true,
+  "prepared_payload_sha256": "143fb9ad4b5e218cf910888dda8247e2505358a05d690285cddc0486f53344ca",
   "official_contract": {
     "url": "https://github.com/can1357/oh-my-pi",
     "checked_on": "2026-12-28"
