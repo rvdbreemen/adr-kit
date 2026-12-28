@@ -4,18 +4,13 @@ title: Certify OMP as the fourth native client (ADR-050)
 status: To Do
 assignee: []
 created_date: '2026-10-21T20:05:00Z'
-updated_date: '2026-12-28T19:27:52Z'
+updated_date: '2026-12-28T19:41:38Z'
 field_updated_at:
-  content: '2026-12-28T19:27:52.433Z'
+  content: '2026-12-28T19:41:38.293Z'
 labels:
   - omp
   - client
   - certification
-milestone: >-
-  Remaining: AC5 needs the full doctor registration/hook-smoke probes for omp;
-  AC6 needs a real clean-tree native observation at
-  tests/certification/omp/windows-native.json bound to the candidate commit (the
-  committed file is a non-release placeholder).
 dependencies: []
 references:
   - >-
@@ -46,3 +41,9 @@ ADR-050 (Accepted 2026-10-21) makes omp-cli the fourth certified client, amendin
 - [ ] #6 A passing native record tests/certification/omp/windows-native.json binds to the candidate commit and payload, and the release gate accepts it
 - [x] #7 The generated support matrix, README and docs/clients/omp.md claim OMP certification only per platform with a passing record (ADR-048)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Remaining: AC6 needs a real clean-tree native observation at tests/certification/omp/windows-native.json bound to the candidate commit (the committed file is a non-release placeholder).
+<!-- SECTION:NOTES:END -->

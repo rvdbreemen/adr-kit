@@ -6,13 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-10-11T16:07:00Z'
-updated_date: '2026-12-28T19:26:45Z'
+updated_date: '2026-12-28T19:41:37Z'
 field_updated_at:
-  content: '2026-12-28T19:26:45.283Z'
+  content: '2026-12-28T19:41:37.784Z'
 labels: []
-milestone: >-
-  Remaining: AC4 needs real Linux (and macOS) native observations captured on
-  those platforms; everything else landed.
 dependencies:
   - TASK-223
 references:
@@ -42,3 +39,9 @@ The certification evidence in tests/certification is from ADR Kit 0.36.0: it is 
 - [x] #5 A runbook states what a session with credentials must run to complete the records
 - [x] #6 The full suite passes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Remaining: AC4 needs real Linux (and macOS) native observations captured on those platforms; everything else landed.
+<!-- SECTION:NOTES:END -->

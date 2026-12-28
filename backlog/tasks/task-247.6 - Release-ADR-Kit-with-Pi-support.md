@@ -4,9 +4,13 @@ title: Release ADR Kit with Pi support
 status: To Do
 assignee: []
 created_date: '2026-12-28T18:22:44Z'
+updated_date: '2026-12-28T19:41:41Z'
+field_updated_at:
+  content: '2026-12-28T19:41:41.349Z'
 labels:
   - pi
   - release
+milestone: m-0
 dependencies: []
 parent_task_id: TASK-247
 priority: high
