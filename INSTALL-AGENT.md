@@ -80,6 +80,11 @@ installer. If `opencode` is present, configure the native plugin separately as
 described in [docs/clients/opencode.md](docs/clients/opencode.md); do not add it
 to the installer client list.
 
+The installer does not detect Pi either. If `pi` is present and the user wants
+ADR Kit there, install the package with `pi install npm:@rvdbreemen/adr-kit`
+(or `pi install git:github.com/rvdbreemen/adr-kit` / `pi install ./adr-kit`);
+see [docs/clients/pi.md](docs/clients/pi.md). Do not add it to the installer.
+
 The installer does not detect OMP (oh-my-pi) either. If `omp` is present and
 the user wants ADR Kit there, install it through OMP's marketplace as described
 in [docs/clients/omp.md](docs/clients/omp.md); do not add it to the installer

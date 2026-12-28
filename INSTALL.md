@@ -7,7 +7,7 @@ and removal.
 
 ADR Kit has separate native distributions for Claude Code, OpenAI Codex, and
 the standalone GitHub Copilot CLI (the three certified clients), plus native
-packages for OpenCode and OMP (oh-my-pi). They share deterministic Python
+packages for OpenCode, OMP (oh-my-pi), and Pi. They share deterministic Python
 engines, but they do not share manifests, cache paths, or client-specific
 instructions. OpenCode is tested separately and does not expand the
 certification gate (ADR-039). OMP is accepted as the fourth certified client
@@ -334,6 +334,26 @@ On Windows, a sandboxed caller may have read-only access to the user's normal
 `~/.copilot` directory. For CI or isolated smoke tests, set `COPILOT_HOME` to a
 writable temporary directory. A normal user terminal should use the default
 home.
+
+## Pi
+
+The repository root is an installable Pi package: `package.json` declares the
+`pi` manifest pointing at `pi/extension.ts`, the canonical `skills/` and the
+`prompts/pi-cli/` prompt templates. Install it with Pi's own package manager:
+
+```bash
+pi install npm:@rvdbreemen/adr-kit
+# or from a checkout:
+pi install ./adr-kit
+pi list
+```
+
+Inside a project with `docs/adr/`, run `/skill:init` once. The extension
+registers the `adr-kit` MCP server, forwards Pi's lifecycle events to the
+shared Python hook runtime, and records `pi-cli` as the judge host. Set
+`ADR_KIT_ROOT` and `ADR_KIT_PYTHON` when the package and the Python interpreter
+live in different locations. See [Pi support](docs/clients/pi.md) for the full
+surface.
 
 ## OpenCode
 
