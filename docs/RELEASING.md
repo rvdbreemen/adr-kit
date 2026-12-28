@@ -333,23 +333,33 @@ exits non-zero.
 ### 3b. Name-holder package `@rvdbreemen/adr-kit`
 
 `npm/adr-kit/` holds the scoped name `@rvdbreemen/adr-kit` with a package.json,
-README and LICENSE and no code. It is not published by the release workflow and
-the release driver does not stage it. Its version is a registered site in
-`packaging/version-sites.json` so the bump and the release gate keep it aligned
-with the other manifests.
+README and LICENSE and no code. **Every release updates both npm packages
+together:** `@rvdbreemen/adr-kit-opencode` (the plugin package, section 3a) and
+`@rvdbreemen/adr-kit` (this name-holder). Never publish or stage one without the
+other; a release that advances only one leaves the two names reporting different
+versions.
 
-The first publication is a manual bootstrap by the maintainer with 2FA, for
-the same reason as 3a: Trusted Publishers and staged publishing require the
-package to exist first.
+`release-publish.yml` calls `.github/workflows/publish-adr-kit-npm.yml` for the
+name-holder right after staging the OpenCode package, so a normal release stages
+both. Both staged packages wait for the maintainer's 2FA approval:
 
 ```bash
-cd npm/adr-kit
-npm publish --access public
+npm login
+npm stage list @rvdbreemen/adr-kit-opencode
+npm stage list @rvdbreemen/adr-kit
+npm stage approve <stage-id>   # each staged package, ascending version order
+npm dist-tag ls @rvdbreemen/adr-kit-opencode   # latest must read the release
+npm dist-tag ls @rvdbreemen/adr-kit            # latest must read the release
 ```
 
-After that bootstrap, a Trusted Publisher can be configured for this package
-exactly like `@rvdbreemen/adr-kit-opencode` (see 3a), if it should ever be
-staged automatically.
+npm Trusted Publishing needs a package to exist before it can stage it, so the
+first publication of each name is a manual bootstrap by the maintainer with
+2FA. If a trusted-publisher entry is missing, the staging job fails loudly
+instead of silently skipping the package.
+
+The version of `npm/adr-kit/package.json` is a registered site in
+`packaging/version-sites.json`, so the bump and the release gate keep it aligned
+with the other manifests.
 
 ### 4. Merge the release back into `dev`
 

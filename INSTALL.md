@@ -342,7 +342,7 @@ The repository root is an installable Pi package: `package.json` declares the
 `prompts/pi-cli/` prompt templates. Install it with Pi's own package manager:
 
 ```bash
-pi install npm:@rvdbreemen/adr-kit
+pi install npm:@rvdbreemen/adr-kit-opencode
 # or from a checkout:
 pi install ./adr-kit
 pi list

@@ -21,7 +21,7 @@ python scripts/install-agent-envs.py --clients pi
 ```
 
 ```bash
-pi install npm:@rvdbreemen/adr-kit
+pi install npm:@rvdbreemen/adr-kit-opencode
 pi install git:github.com/rvdbreemen/adr-kit
 pi install ./adr-kit
 pi list
@@ -88,7 +88,7 @@ layer off for a run.
 
 ```bash
 pi update --extensions
-pi remove npm:@rvdbreemen/adr-kit
+pi remove npm:@rvdbreemen/adr-kit-opencode
 ```
 
 Removing the package does not touch project files: remove the pre-commit gate
