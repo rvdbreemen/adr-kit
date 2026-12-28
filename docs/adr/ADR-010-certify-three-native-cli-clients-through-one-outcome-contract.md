@@ -16,6 +16,7 @@ related:
   - "ADR-048"
   - "ADR-050"
   - "ADR-051"
+  - "ADR-053"
 topics:
   - "client parity"
   - "release certification"

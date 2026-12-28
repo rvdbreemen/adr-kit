@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""adr-citations: validate @adr citations in code against the ADR set (ADR-053).
+
+Usage:
+  adr-citations [--repo-root .] [--adr-dir docs/adr] [--staged]
+  adr-citations --format json path/one.py path/two.ts
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.machinery
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+
+def _load():
+    path = Path(__file__).with_name("adr_citations.py")
+    loader = importlib.machinery.SourceFileLoader("adr_citations", str(path))
+    spec = importlib.util.spec_from_loader("adr_citations", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check @adr citations in code.")
+    parser.add_argument("--repo-root", default=".")
+    parser.add_argument("--adr-dir", default="docs/adr")
+    parser.add_argument("--staged", action="store_true", help="check the staged blobs, not the worktree")
+    parser.add_argument("--format", choices=("human", "json"), default="human")
+    parser.add_argument("paths", nargs="*")
+    args = parser.parse_args(argv)
+
+    repo_root = Path(args.repo_root).resolve()
+    adr_dir = Path(args.adr_dir)
+    if not adr_dir.is_absolute():
+        adr_dir = repo_root / adr_dir
+    findings = _load().run(repo_root, adr_dir, staged=args.staged, paths=args.paths)
+    if args.format == "json":
+        print(json.dumps({"findings": findings}, indent=2))
+    else:
+        for item in findings:
+            print(item["message"])
+        if not findings:
+            print("adr-citations: no invalid @adr citations")
+    return 1 if findings else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

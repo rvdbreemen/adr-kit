@@ -80,6 +80,16 @@ Create a new ADR when making a decision that:
 - Changes existing architectural patterns.
 - Requires a human decision that should be preserved.
 
+### Record-worthiness bar
+
+Before creating an ADR, weigh importance, breadth of impact, longevity,
+resistance to going stale and hiddenness. Record only what code, tests and
+existing docs cannot reliably explain; an existing ADR is no precedent for a
+similar one. Name the **veto test** — the concrete future change the decision
+is meant to stop. If you cannot name one, conclude **"no ADR needed"** and say
+where the reasoning lives instead. A decision note can park a borderline choice
+without starting the lifecycle.
+
 ### Do NOT create an ADR for
 
 - Bug fixes that do not change architecture.

@@ -12,6 +12,7 @@ supersedes: []
 superseded_by: null
 related:
   - "ADR-009"
+  - "ADR-053"
 topics:
   - "lint"
   - "cross-references"

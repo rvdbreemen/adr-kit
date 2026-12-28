@@ -1421,7 +1421,76 @@ def _previous_revision(path: Path) -> Optional[str]:
     return result.stdout
 
 
-def check_policy_gate(content: str, adr_id: str) -> List[Dict]:
+def _glob_problem(glob: str, repo_root: Optional[Path], project_root: Optional[Path] = None) -> Optional[str]:
+    """Why a path_glob can never match a real path, or None when it can (TASK-252)."""
+    if glob == "." or glob == "./":
+        return "bare '.' matches nothing; name a directory"
+    if glob.startswith("./"):
+        return "leading './' does not match tracked paths"
+    if "//" in glob:
+        return "doubled slash does not match tracked paths"
+    if glob.endswith("/"):
+        return "trailing '/' does not match tracked paths"
+    if "{" in glob or "[" in glob:
+        # Brace and character-class globs name alternatives this simple anchor
+        # check cannot resolve; only the shape checks above apply.
+        return None
+    roots = [root for root in (repo_root, project_root) if root is not None and root.is_dir()]
+    if not roots:
+        return None
+    wildcard = min((glob.index(ch) for ch in "*?[" if ch in glob), default=-1)
+    anchor = glob if wildcard == -1 else glob[:wildcard]
+    if wildcard == -1:
+        literal_dir = anchor.rstrip("/")
+    else:
+        raw = glob[:wildcard]
+        if raw.endswith("/"):
+            literal_dir = raw.rstrip("/")
+        else:
+            # A wildcard mid-component (src/test_*.py) only constrains the
+            # directory prefix: the partial name is not a filesystem entry.
+            literal_dir = raw.rsplit("/", 1)[0] if "/" in raw else ""
+    candidates = [root / literal_dir if literal_dir else root for root in roots]
+    exists = [candidate for candidate in candidates if candidate.exists()]
+    if wildcard == -1:
+        if any(candidate.is_dir() for candidate in exists):
+            return "literal directory without /** (add /** to cover the tree)"
+        if not exists:
+            return "path does not exist in the repository"
+        return None
+    if not literal_dir:
+        return None
+    if not exists:
+        return "static anchor does not exist in the repository"
+    if all(candidate.is_file() for candidate in exists):
+        return "wildcard under a file path"
+    return None
+
+
+def _path_glob_findings(
+    data: Dict, repo_root: Optional[Path], project_root: Optional[Path] = None
+) -> List[Dict]:
+    findings: List[Dict] = []
+    for key in ("forbid_pattern", "forbid_import", "require_pattern"):
+        for i, rule in enumerate(data.get(key, []) or []):
+            glob = (rule or {}).get("path_glob")
+            if not isinstance(glob, str) or not glob:
+                continue
+            problem = _glob_problem(glob, repo_root, project_root)
+            if problem:
+                findings.append({
+                    "gate": "policy",
+                    "severity": "ADVISORY",
+                    "code": "POLICY_PATH_GLOB",
+                    "message": f"{key}[{i}].path_glob {glob!r}: {problem}",
+                })
+    return findings
+
+
+def check_policy_gate(
+    content: str, adr_id: str, repo_root: Optional[Path] = None,
+    project_root: Optional[Path] = None,
+) -> List[Dict]:
     """Validate the ## Enforcement JSON block in an ADR.
 
     Returns list of finding dicts:
@@ -1504,6 +1573,7 @@ def check_policy_gate(content: str, adr_id: str) -> List[Dict]:
                     ),
                 })
 
+    findings.extend(_path_glob_findings(data, repo_root, project_root))
     return findings
 
 
@@ -1657,6 +1727,8 @@ def lint_file(
     frontmatter_consistency: Optional[Dict[int, List[str]]] = None,
     strict_mode: bool = False,
     reference_issues: Optional[Dict[int, List[Dict[str, str]]]] = None,
+    repo_root: Optional[Path] = None,
+    scope_root: Optional[Path] = None,
 ) -> Dict:
     """Lint one file. Returns a dict ready for JSON serialisation."""
     m = ADR_FILENAME_RE.match(fp.name)
@@ -1868,7 +1940,9 @@ def lint_file(
             })
 
     if "policy" in enabled_gates and "policy" not in skip_gates:
-        policy_findings = check_policy_gate(text, adr_id)
+        policy_findings = check_policy_gate(
+            text, adr_id, scope_root or repo_root, fp.parent.parent.parent
+        )
         for pf in policy_findings:
             # Intrinsic severity: FAIL for schema/regex errors, ADVISORY for anti-patterns.
             # Demote to ADVISORY if the whole file is marked advisory.
@@ -2101,6 +2175,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         gates.add("schema")
 
     repo_root = Path(args.repo_root).resolve() if args.repo_root else Path.cwd().resolve()
+    # Path scope anchors are relative to the ADR project root, which is the
+    # directory holding docs/adr when no explicit --repo-root was given.
+    if args.repo_root:
+        scope_root = repo_root
+    else:
+        base = target if target.is_dir() else target.parent
+        scope_root = base.parent.parent if base.parent.name == "docs" else repo_root
 
     config_path = (
         Path(args.config) if args.config
@@ -2150,7 +2231,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             fp, cfg, args.strict_from, gates, duplicates,
             required_sections, ignore, supersession,
             frontmatter_consistency, args.strict,
-            reference_issues=reference_issues,
+            reference_issues=reference_issues, repo_root=repo_root, scope_root=scope_root,
         ) for fp in files
     ]
     migration_notices = [

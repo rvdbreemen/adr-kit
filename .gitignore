@@ -81,3 +81,6 @@ docs/adr/.adr-kit-vectors.json
 .adr-kit/backups/
 .adr-kit/ADR-guide.local.md
 .adr-kit-vectors.json
+
+# Local Pi package settings created by `pi install --local`
+.pi/

@@ -4,6 +4,29 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `bin/adr note` parks a one-line decision note in `docs/adr/notes.md`, outside
+  lint, the index and context injection; `adr-status` and `adr-guardian state`
+  report the open count and grill accepts a note as source material (TASK-250).
+
+- `bin/adr-atlas` renders a self-contained, deterministic offline HTML decision
+  atlas from `ADR-INDEX.json` with timeline, supersession chains, relationships
+  and a searchable full-text list (TASK-251).
+
+- `bin/adr-citations` validates `@adr ADR-NNN` / `@adr N` citations in code
+  against the ADR set (missing, superseded, historical, out-of-scope), runs on
+  the staged blob from pre-commit, and the guardian reports stale citations
+  (ADR-053, TASK-248).
+
+- `adr-lint` rejects path scopes whose static anchor does not exist or whose
+  shape can never match, and pre-commit blocks a staged deletion that strands a
+  literal scope path (TASK-252).
+
+- The ADR guide, generator agent, `/adr-kit:adr` and `/adr-kit:grill` carry an
+  explicit record-worthiness bar with a veto test and a valid "no ADR needed"
+  outcome (TASK-249).
+
 
 ## [0.63.0] - 2026-12-28
 
