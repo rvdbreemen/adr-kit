@@ -234,6 +234,10 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
       return NO_RESULT
     }
 
+    // A hook that exits before reading its payload emits an asynchronous
+    // EPIPE on stdin. Unhandled, that stream error terminates the Pi process.
+    child.stdin?.on("error", () => {})
+
     let value = ""
     child.stdout?.setEncoding("utf8")
     child.stdout?.on("data", (chunk: string) => { value += chunk })
@@ -255,15 +259,18 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
       // The hook is fail-open; a broken pipe just yields no context.
     }
 
-    let timedOut = false
-    const timer = setTimeout(() => {
-      timedOut = true
-      try { child.kill() } catch { /* fail open */ }
-    }, timeoutMs)
-    const exitCode = await exited
+    // The deadline must resolve on its own: a hook that ignores SIGTERM, or a
+    // descendant that keeps the pipe open, would otherwise outlive it.
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timedOut = new Promise<null>((resolveTimeout) => {
+      timer = setTimeout(() => {
+        try { child.kill() } catch { /* fail open */ }
+        resolveTimeout(null)
+      }, timeoutMs)
+    })
+    const result = await Promise.race([exited.then((code) => ({ code })), timedOut])
     clearTimeout(timer)
-    if (timedOut) return NO_RESULT
-    if (exitCode !== 0) return NO_RESULT
+    if (result === null || result.code !== 0) return NO_RESULT
     const parsed = extractHookResult(value.slice(0, MAX_OUTPUT_CHARS))
     return { ...parsed, context: piCommands(parsed.context) }
   }

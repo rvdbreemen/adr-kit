@@ -528,8 +528,10 @@ def test_a_hook_that_never_answers_never_blocks_a_tool(tmp_path):
     (slow / "bin" / "adr-mcp").write_text("", encoding="utf-8")
     (slow / "skills").mkdir()
     (slow / "hooks").mkdir()
+    # A hook that ignores SIGTERM still must not hold the event past its deadline.
     (slow / "hooks" / "adr-hook.py").write_text(
-        "import time\ntime.sleep(30)\n", encoding="utf-8"
+        "import signal, time\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\ntime.sleep(30)\n",
+        encoding="utf-8",
     )
     started = time.monotonic()
     out = _drive(
@@ -541,7 +543,36 @@ def test_a_hook_that_never_answers_never_blocks_a_tool(tmp_path):
     elapsed = time.monotonic() - started
 
     assert out["edit"] is None
-    assert elapsed < 15
+    assert elapsed < 10
+
+
+@requires_bun
+def test_a_hook_that_exits_before_reading_its_payload_does_not_crash_pi(tmp_path):
+    project = _project(tmp_path / "project")
+    broken = tmp_path / "broken-root"
+    (broken / "bin").mkdir(parents=True)
+    (broken / "bin" / "adr-mcp").write_text("", encoding="utf-8")
+    (broken / "skills").mkdir()
+    (broken / "hooks").mkdir()
+    # Exits without reading stdin, so an 8 KiB write hits a closed pipe (EPIPE).
+    (broken / "hooks" / "adr-hook.py").write_text(
+        "import os\nos._exit(0)\n", encoding="utf-8"
+    )
+    big_prompt = json.dumps("x" * 8192)
+    out = _drive(
+        project,
+        tmp_path,
+        f"""
+out.start = await call("before_agent_start", {{
+  type: "before_agent_start",
+  prompt: {big_prompt},
+  systemPrompt: [],
+}});
+""",
+        env={"ADR_KIT_ROOT": str(broken)},
+    )
+
+    assert "message" not in out["start"]
 
 
 @requires_bun
