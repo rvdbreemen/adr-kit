@@ -14,6 +14,7 @@ order staged versions were approved in (v0.55.1).
 from __future__ import annotations
 
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -387,3 +388,80 @@ def test_preflight_refuses_release_files_before_the_version_is_written(phases, m
 
     with pytest.raises(phases.ReleaseError, match="uncommitted"):
         phases.preflight(_context(phases))
+
+
+def _branch_sync(phases, monkeypatch, missing_tags):
+    def fake_script(name, *args, **kwargs):
+        if name == "check-branch-sync.py":
+            if "--format" in args:
+                return 1, json.dumps({
+                    "in_sync": False,
+                    "behind_count": 3,
+                    "missing_tags": missing_tags,
+                }), ""
+            return 1, "dev is behind", ""
+        return 0, "", ""
+    monkeypatch.setattr(phases, "script", fake_script)
+
+
+def test_preflight_accepts_a_resume_whose_only_gap_is_this_releases_syncback(
+    phases, monkeypatch
+):
+    """The very next phase closes this gap, so step 0 must not refuse it (TASK-246)."""
+    _preflight_env(phases, monkeypatch, [])
+    _branch_sync(phases, monkeypatch, ["v9.9.9"])
+
+    notes = phases.preflight(_context(phases))
+
+    assert any("syncback" in note for note in notes)
+
+
+def test_preflight_still_refuses_dev_missing_an_older_release(phases, monkeypatch):
+    _preflight_env(phases, monkeypatch, [])
+    _branch_sync(phases, monkeypatch, ["v9.9.8"])
+
+    with pytest.raises(phases.ReleaseError, match="does not carry every published release"):
+        phases.preflight(_context(phases))
+
+
+def test_verify_names_the_failing_test_ids(phases, monkeypatch):
+    """A failed run must name the node id, not just the count (TASK-246)."""
+    def fake_run(cmd, **kwargs):
+        if "pytest" in " ".join(cmd):
+            return 1, (
+                "...\nFAILED tests/test_x.py::test_y - assert 1 == 2\n"
+                "1 failed, 2 passed in 1.0s\n"
+            ), ""
+        return 0, "", ""
+
+    monkeypatch.setattr(phases, "run", fake_run)
+    monkeypatch.setattr(phases, "script", lambda *a, **k: (0, "", ""))
+
+    with pytest.raises(phases.ReleaseError) as caught:
+        phases.verify(_context(phases, skip_tests=False))
+
+    assert "tests/test_x.py::test_y" in str(caught.value)
+
+
+def test_verify_tag_notices_a_tag_the_workflow_created_on_origin(phases, monkeypatch):
+    """A tag on origin must be seen before a local fetch (TASK-246)."""
+    sha = "1" * 40
+    seen = []
+
+    def fake_wait(predicate, ctx, what):
+        seen.append(predicate())
+
+    def fake_run(cmd, **kwargs):
+        if cmd[:2] == ["git", "ls-remote"]:
+            return 0, f"{sha}\trefs/tags/v9.9.9", ""
+        return 0, "", ""
+
+    monkeypatch.setattr(phases, "_wait_until", fake_wait)
+    monkeypatch.setattr(phases, "run", fake_run)
+    monkeypatch.setattr(phases, "git", lambda *a, **k: (0, sha, ""))
+    monkeypatch.setattr(phases, "_main_sha", lambda: sha)
+
+    notes = phases.verify_tag(_context(phases))
+
+    assert seen == [True]
+    assert sha[:7] in notes[0]
