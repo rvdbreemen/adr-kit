@@ -55,6 +55,6 @@ def test_never_matching_shapes_are_reported(tmp_path, glob):
     assert "'" + glob + "'" in findings[0]["summary"]
 
 
-@pytest.mark.parametrize("glob", ["src/**", "src/thing.py", "src/*.py", "**/*.py"])
+@pytest.mark.parametrize("glob", ["src/**", "src/thing.py", "src/*.py", "src/thing_*.py", "**/*.py"])
 def test_valid_scopes_pass(tmp_path, glob):
     assert _lint(tmp_path, glob) == []

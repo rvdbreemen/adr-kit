@@ -1440,7 +1440,16 @@ def _glob_problem(glob: str, repo_root: Optional[Path], project_root: Optional[P
         return None
     wildcard = min((glob.index(ch) for ch in "*?[" if ch in glob), default=-1)
     anchor = glob if wildcard == -1 else glob[:wildcard]
-    literal_dir = anchor.rstrip("/")
+    if wildcard == -1:
+        literal_dir = anchor.rstrip("/")
+    else:
+        raw = glob[:wildcard]
+        if raw.endswith("/"):
+            literal_dir = raw.rstrip("/")
+        else:
+            # A wildcard mid-component (src/test_*.py) only constrains the
+            # directory prefix: the partial name is not a filesystem entry.
+            literal_dir = raw.rsplit("/", 1)[0] if "/" in raw else ""
     candidates = [root / literal_dir if literal_dir else root for root in roots]
     exists = [candidate for candidate in candidates if candidate.exists()]
     if wildcard == -1:
@@ -1518,6 +1527,7 @@ def check_policy_gate(
                 "code": "POLICY_SCHEMA_INVALID",
                 "message": f"schema validation failed: {getattr(ve, 'message', str(ve))}",
             })
+            return findings
 
     # Regex compilation checks across all pattern-bearing keys.
     for key in ("forbid_pattern", "forbid_import", "require_pattern"):
