@@ -27,8 +27,9 @@ platform commands, MCP initialize/list/call, version state, and latency.
 Verified update and rollback preserve the previous payload and unrelated
 configuration. On Copilot CLI versions without a working native enable/disable
 subcommand, ADR Kit uses uninstall/reinstall plus the project/global settings
-opt-out. Windows native certification uses Copilot CLI 1.0.71; macOS/Linux are
-best-effort and were not run in this Windows pass.
+opt-out. Windows native certification uses the client version recorded in
+`tests/certification/copilot/windows-native.json`; macOS/Linux are covered only
+by a record for that platform (ADR-048).
 
 ## LLM layers
 

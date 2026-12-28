@@ -1,0 +1,26 @@
+# Triage waiting items: a deterministic daily sweep that makes unanswered
+# external feedback loud (TASK-217). No LLM, only GITHUB_TOKEN.
+#
+# An issue or discussion opened by someone other than the maintainer and not
+# answered by the maintainer gets the `needs-triage` label, and after three
+# days without a reply one mention of the maintainer (never repeated).
+name: Triage waiting items
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  discussions: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Label and chase unanswered items
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/triage_waiting.py

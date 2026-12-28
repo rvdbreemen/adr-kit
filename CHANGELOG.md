@@ -4,6 +4,45 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Native Pi package support: `pi/extension.ts` registers the adr-kit MCP server,
+  forwards Pi's lifecycle events (`session_start`, `before_agent_start`,
+  `tool_call`, `tool_result`, `session.compacting`) to the shared Python hook
+  core with fail-open behavior and duplicate-load protection, and ships the
+  canonical skills and `prompts/pi-cli/` prompt templates. Pi records `pi-cli`
+  as the judge host and runs LLM passes through `pi -p` (TASK-247).
+
+- `install-agent-envs.py --clients pi` detects Pi, installs, updates and
+  removes the ADR Kit package through Pi's own package manager, preserving
+  unrelated Pi settings. `adr-doctor` reports the Pi package load and MCP
+  bridge status (TASK-247.3).
+
+- A deterministic daily GitHub Actions triage sweep labels unanswered external
+  issues and discussions `needs-triage` and mentions the maintainer once after
+  three days. Blank issues are disabled in favor of Discussions, and a
+  session-start notice reports how many items are waiting (TASK-217).
+
+### Changed
+
+- Native certification now accepts a record per client and platform
+  (`tests/certification/<client>/<os>-native.json`), keeps platform claims tied
+  to the record that measured them, and reads client versions from the evidence
+  instead of hardcoding them (ADR-048, TASK-224). The credentialed-session
+  runbook lives in docs/RELEASING.md.
+
+- OMP is registered as a fourth native client in the capability registry,
+  schemas, certification validator and support matrix; the installer detects
+  and manages it (`--clients omp`) and `adr-doctor` reports its extension and
+  MCP bridge (ADR-050, TASK-240).
+
+### Fixed
+
+- The release driver names the failing pytest node ids instead of only the
+  summary count, detects a tag the publish workflow created on origin, and no
+  longer refuses a resume whose only gap is this release's own pending syncback
+  (TASK-246).
+
 ## [0.62.0] - 2026-12-22
 
 A minor release that brings ADR Kit natively to Hermes Agent and repairs a

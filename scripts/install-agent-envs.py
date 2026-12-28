@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan and converge ADR Kit for detected Claude, Codex, and Copilot CLIs."""
+"""Plan and converge ADR Kit for detected Claude, Codex, Copilot and Pi CLIs."""
 
 from __future__ import annotations
 
@@ -160,7 +160,7 @@ def install_selected_clients(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Install ADR Kit for detected Claude Code, Codex, and Copilot CLIs."
+        description="Install ADR Kit for detected Claude Code, Codex, Copilot and Pi CLIs."
     )
     parser.add_argument("--clients", "--agents", default="auto")
     parser.add_argument("--source", type=Path, default=ROOT)

@@ -17,12 +17,29 @@ from client_certification import (
     validate,
 )
 
-NATIVE_EVIDENCE_PATHS = (
-    ("claude-code-cli", "claude/windows-native.json"),
-    ("codex-cli", "codex/windows-native.json"),
-    ("github-copilot-cli", "copilot/windows-native.json"),
-    ("hermes-cli", "hermes/windows-native.json"),
-)
+PLATFORMS = ("windows", "macos", "linux")
+_DIRECTORIES = {
+    "claude-code-cli": "claude",
+    "codex-cli": "codex",
+    "github-copilot-cli": "copilot",
+    "hermes-cli": "hermes",
+    "omp-cli": "omp",
+}
+
+
+def native_evidence_paths(platform: str = "windows") -> tuple[tuple[str, str], ...]:
+    """Each client's record for one platform (ADR-048).
+
+    A record certifies the platform it ran on; a bundle is assembled per
+    platform from `<client>/<platform>-native.json` files.
+    """
+    if platform not in PLATFORMS:
+        raise CertificationError(f"unknown certification platform: {platform}")
+    return tuple(
+        (client, f"{directory}/{platform}-native.json")
+        for client, directory in _DIRECTORIES.items()
+    )
+
 NATIVE_LIFECYCLE = {
     "hermes-cli": {
         "install", "list", "disable", "enable", "no_op_update", "uninstall",
@@ -38,6 +55,10 @@ NATIVE_LIFECYCLE = {
     },
     "github-copilot-cli": {
         "marketplace_add", "install", "list", "no_op_update", "uninstall",
+        "reinstall",
+    },
+    "omp-cli": {
+        "marketplace_add", "install", "list", "upgrade", "uninstall",
         "reinstall",
     },
 }
@@ -193,7 +214,7 @@ def _record(
         "client_version": observation["client_version"],
         "adr_kit_version": observation["adr_kit_version"],
         "surface": "cli",
-        "os": "windows",
+        "os": observation.get("os", "windows"),
         "candidate_commit": candidate,
         "contract_date": observation.get("contract_date"),
         "evidence_mode": "native",
@@ -227,8 +248,9 @@ def assemble_native_bundle(
     evidence_root: Path,
     source_root: Path,
     candidate: str,
+    platform: str = "windows",
 ) -> dict:
-    """Build one gate-compatible bundle from three independent observations."""
+    """Build one gate-compatible bundle from independent observations."""
     if not re.fullmatch(r"[0-9a-f]{40,64}", candidate):
         raise CertificationError("native bundle candidate must be a full commit hash")
     benchmarks = _generation_benchmarks(source_root)
@@ -243,10 +265,12 @@ def assemble_native_bundle(
             inventory,
             dependencies,
         )
-        for client, relative in NATIVE_EVIDENCE_PATHS
+        for client, relative in native_evidence_paths(platform)
     ]
     if len({record["artifact_sha256"] for record in records}) != 1:
         raise CertificationError("native observations do not identify one prepared payload")
+    if any(record["os"] != platform for record in records):
+        raise CertificationError("native observations name another platform than their file")
     dates = {record["contract_date"] for record in records}
     if len(dates) != 1 or None in dates:
         raise CertificationError("native observations do not share one contract date")

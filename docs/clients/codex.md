@@ -31,8 +31,9 @@ older cache. `--fix` can back up and re-register owned state.
 The current Codex plugin manager uses remove/add for a verified update and for
 disable/re-enable when no native toggle is available. Rollback restores the
 previous healthy cache. Removal never edits unrelated Codex config. Windows
-native certification uses Codex CLI 0.144.6; macOS/Linux are best-effort and
-were not run in this Windows pass.
+native certification uses the client version recorded in
+`tests/certification/codex/windows-native.json`; macOS/Linux are covered only
+by a record for that platform (ADR-048).
 
 ## LLM layers
 

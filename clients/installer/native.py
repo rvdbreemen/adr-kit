@@ -1,4 +1,4 @@
-"""Native plugin-manager mutations for the three certified clients."""
+"""Native plugin-manager mutations for the installed clients."""
 
 from __future__ import annotations
 
@@ -15,18 +15,16 @@ from typing import Callable, Mapping, Sequence
 from .contracts import CLIENT_IDS, SPECS
 from .detection import Client
 from .hermes import install_hermes, uninstall_hermes, validate_hermes
+from .hermes import install_hermes, uninstall_hermes, validate_hermes
 from .payload import PREPARED_MARKER
+from .pi_native import install_pi as _install_pi
+from .omp_native import install_omp as _install_omp, uninstall_omp
+from .copilot_native import copilot_plugin_directory, directory_replacement_blocked_by, _LOCKED_PLUGIN_DIRECTORY
 
 Runner = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
 MARKETPLACES = {name: SPECS[name].marketplace for name in CLIENT_IDS}
 
-# Per-client flags for `plugin marketplace remove`. Kept beside the installers
-# so undo_marketplace_registration and uninstall_client cannot drift apart.
-_MARKETPLACE_REMOVE_FLAGS = {
-    "claude": ("--scope", "user"),
-    "codex": ("--json",),
-    "copilot": ("--force",),
-}
+_MARKETPLACE_REMOVE_FLAGS = {"claude": ("--scope", "user"), "codex": ("--json",), "copilot": ("--force",)}
 
 
 @contextlib.contextmanager
@@ -249,51 +247,6 @@ def install_codex(
             invoke([client.executable, "plugin", "add", plugin_id, "--json"], dry_run=dry_run, runner=runner)
 
 
-def copilot_plugin_directory(env: Mapping[str, str] | None = None) -> Path:
-    values = os.environ if env is None else env
-    home = values.get("COPILOT_HOME")
-    root = Path(home) if home else Path.home() / ".copilot"
-    return root / "installed-plugins" / MARKETPLACES["copilot"]
-
-
-def directory_replacement_blocked_by(path: Path) -> str | None:
-    """Return why `path` cannot be replaced, or None when it can.
-
-    Copilot upgrades a plugin by replacing its directory, so a directory that
-    cannot be renamed cannot be upgraded. Two syscalls before anything is
-    touched buy a great deal: without this probe the install fails halfway and
-    the rollback takes the client's working registration down with it.
-    """
-    if not path.is_dir():
-        return None
-    probe = path.with_name(path.name + ".adr-kit-probe")
-    try:
-        path.rename(probe)
-    except OSError as exc:
-        return str(exc)
-    try:
-        probe.rename(path)
-    except OSError as exc:  # pragma: no cover - the lock would have to appear mid-probe
-        raise RuntimeError(
-            f"probe could not restore {path}; it is now at {probe} and must be renamed back by hand"
-        ) from exc
-    return None
-
-
-_LOCKED_PLUGIN_DIRECTORY = """copilot's plugin directory cannot be replaced, so this install would fail
-  partway through and leave copilot with less than it has now. Nothing was changed.
-
-    directory: {path}
-    reason:    {reason}
-
-  An editor holding the ADR Kit plugin keeps this directory open. VS Code is the
-  usual cause: it runs the plugin as an MCP server and keeps handles on the
-  plugin directory, which blocks the rename copilot needs. Closing the editor
-  window for this project releases them; killing the server process alone does
-  not, because the editor restarts it within seconds.
-
-  Close the editor, then run this command again."""
-
 
 def install_copilot(
     client: Client, source: Path, dry_run: bool, runner: Runner, desired_version: str | None = None
@@ -334,7 +287,20 @@ def install_copilot(
         invoke(command, dry_run=dry_run, runner=runner)
 
 
-INSTALLERS = {"claude": install_claude, "codex": install_codex, "copilot": install_copilot, "hermes": install_hermes}
+
+
+def install_pi(client, source, dry_run, runner, desired_version=None):
+    _install_pi(client, source, dry_run, runner, desired_version, invoke=invoke)
+
+
+def install_omp(client, source, dry_run, runner, desired_version=None):
+    _install_omp(client, source, dry_run, runner, desired_version, invoke=invoke)
+
+
+INSTALLERS = {
+    "claude": install_claude, "codex": install_codex, "copilot": install_copilot,
+    "hermes": install_hermes, "pi": install_pi, "omp": install_omp,
+}
 
 
 def restore_previous_install(
@@ -359,6 +325,16 @@ def restore_previous_install(
 def validate_install(name: str, client: Client, runner: Runner) -> None:
     if name == "hermes":
         return validate_hermes(client, runner)
+    if name == "pi":
+        from .pi_native import validate_pi_install
+
+        validate_pi_install()
+        return
+    if name == "omp":
+        from .omp_native import validate_omp_install
+
+        validate_omp_install(client, runner)
+        return
     result = runner(
         [client.executable, "plugin", "list", "--json"]
         if name in {"claude", "codex"}
@@ -379,6 +355,14 @@ def uninstall_client(client: Client, *, dry_run: bool, runner: Runner) -> None:
         return uninstall_hermes(client, dry_run=dry_run, runner=runner)
     name, marketplace = client.name, MARKETPLACES[client.name]
     plugin_id = f"adr-kit@{marketplace}"
+    if name == "pi":
+        from .pi_native import uninstall_pi
+
+        uninstall_pi(client, dry_run=dry_run, runner=runner, invoke=invoke)
+        return
+    if name == "omp":
+        uninstall_omp(client, dry_run=dry_run, runner=runner, invoke=invoke)
+        return
     if name == "claude":
         commands = [
             [client.executable, "plugin", "uninstall", plugin_id, "--scope", "user"],

@@ -10,7 +10,10 @@ from __future__ import annotations
 import datetime as dt
 import re
 
-CLIENTS = ("claude-code-cli", "codex-cli", "github-copilot-cli", "hermes-cli")
+CLIENTS = (
+    "claude-code-cli", "codex-cli", "github-copilot-cli", "hermes-cli", "omp-cli",
+)
+PLATFORMS = ("windows", "macos", "linux")
 OUTCOMES = {
     "workflow-discovery", "task-context", "edit-governance", "mcp",
     "pre-commit", "lifecycle", "doctor",
@@ -66,8 +69,9 @@ def validate(bundle: object, candidate: str, release_candidate: bool, max_age_da
         for key in ("client_version", "adr_kit_version"):
             if not record.get(key):
                 errors.append(f"{prefix}: {key} missing")
-        if record.get("surface") != "cli" or record.get("os") != "windows":
-            errors.append(f"{prefix}: only the Windows CLI identity is certifiable")
+        record_os = record.get("os")
+        if record.get("surface") != "cli" or record_os not in PLATFORMS:
+            errors.append(f"{prefix}: only a CLI identity on a known platform is certifiable")
         if release_candidate and record.get("evidence_mode") != "native":
             errors.append(f"{prefix}: native release-candidate evidence missing")
         if release_candidate and (
@@ -90,9 +94,11 @@ def validate(bundle: object, candidate: str, release_candidate: bool, max_age_da
         if record.get("native_optimization", {}).get("deprecated-prompt-first-class") is True:
             errors.append(f"{prefix}: deprecated prompt surface advertised")
         platforms = record.get("platforms", {})
-        if platforms.get("windows", {}).get("status") != "pass":
-            errors.append(f"{prefix}: Windows evidence is not passing")
-        for platform in ("macos", "linux"):
+        if platforms.get(record_os, {}).get("status") != "pass":
+            errors.append(f"{prefix}: {record_os} evidence is not passing")
+        for platform in PLATFORMS:
+            if platform == record_os:
+                continue
             status = platforms.get(platform, {}).get("status")
             reason = platforms.get(platform, {}).get("reason")
             if status not in {"pass", "fail", "not-run"} or (status == "not-run" and not reason):
