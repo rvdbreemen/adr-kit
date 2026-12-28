@@ -16,6 +16,7 @@ from .contracts import CLIENT_IDS, SPECS
 from .detection import Client
 from .payload import PREPARED_MARKER
 from .pi_native import install_pi as _install_pi
+from .omp_native import install_omp as _install_omp, uninstall_omp
 from .copilot_native import copilot_plugin_directory, directory_replacement_blocked_by, _LOCKED_PLUGIN_DIRECTORY
 
 Runner = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
@@ -290,7 +291,11 @@ def install_pi(client, source, dry_run, runner, desired_version=None):
     _install_pi(client, source, dry_run, runner, desired_version, invoke=invoke)
 
 
-INSTALLERS = {"claude": install_claude, "codex": install_codex, "copilot": install_copilot, "pi": install_pi}
+def install_omp(client, source, dry_run, runner, desired_version=None):
+    _install_omp(client, source, dry_run, runner, desired_version, invoke=invoke)
+
+
+INSTALLERS = {"claude": install_claude, "codex": install_codex, "copilot": install_copilot, "pi": install_pi, "omp": install_omp}
 
 
 def restore_previous_install(
@@ -318,6 +323,11 @@ def validate_install(name: str, client: Client, runner: Runner) -> None:
 
         validate_pi_install()
         return
+    if name == "omp":
+        from .omp_native import validate_omp_install
+
+        validate_omp_install(client, runner)
+        return
     result = runner(
         [client.executable, "plugin", "list", "--json"]
         if name in {"claude", "codex"}
@@ -340,6 +350,9 @@ def uninstall_client(client: Client, *, dry_run: bool, runner: Runner) -> None:
         from .pi_native import uninstall_pi
 
         uninstall_pi(client, dry_run=dry_run, runner=runner, invoke=invoke)
+        return
+    if name == "omp":
+        uninstall_omp(client, dry_run=dry_run, runner=runner, invoke=invoke)
         return
     if name == "claude":
         commands = [

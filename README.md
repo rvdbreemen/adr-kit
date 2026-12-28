@@ -150,7 +150,7 @@ delivered and how much of it is certified:
 | OpenAI Codex CLI | Certified | `install-agent-envs.py` or `codex plugin add` | Session, prompt, edit, shell, subagent, compaction | [docs/clients/codex.md](docs/clients/codex.md) |
 | GitHub Copilot CLI (standalone) | Certified | `install-agent-envs.py` or `copilot plugin install` | Session, prompt, post-edit | [docs/clients/copilot.md](docs/clients/copilot.md) |
 | OpenCode | Native package, not certified | `opencode.json` plugin entry | Prompt, edit, shell, compaction | [docs/clients/opencode.md](docs/clients/opencode.md) |
-| OMP (oh-my-pi) | Native extension; certification in progress (v0.62.0) | `omp plugin install` from this marketplace | Session, prompt, edit, shell, subagent, compaction | [docs/clients/omp.md](docs/clients/omp.md) |
+| OMP (oh-my-pi) | Native extension; certification pending a passing native record | `install-agent-envs.py --clients omp` or `omp plugin install` | Session, prompt, edit, shell, subagent, compaction | [docs/clients/omp.md](docs/clients/omp.md) |
 | Pi | Native package, not certified | `install-agent-envs.py --clients pi` or `pi install` | Session, prompt, edit, shell, subagent, compaction | [docs/clients/pi.md](docs/clients/pi.md) |
 | Any other MCP or Agent Skills client | Portable fallback | Manual: MCP server, skills, project guidance | None | [INSTALL.md](INSTALL.md#portable-fallback) |
 

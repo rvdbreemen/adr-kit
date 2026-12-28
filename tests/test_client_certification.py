@@ -50,10 +50,10 @@ def test_simulated_bundle_passes_pr_gate_but_not_native_release_gate():
     value = passing()
     assert errors(value) == []
     release_errors = errors(value, release=True)
-    assert len(release_errors) == 7
+    assert len(release_errors) == 9
     assert any("real commit hash" in item for item in release_errors)
-    assert sum("native release-candidate evidence missing" in item for item in release_errors) == 3
-    assert sum("clean commit-bound artifact hash missing" in item for item in release_errors) == 3
+    assert sum("native release-candidate evidence missing" in item for item in release_errors) == 4
+    assert sum("clean commit-bound artifact hash missing" in item for item in release_errors) == 4
 
 
 def test_failing_fixture_and_missing_client_are_rejected():
@@ -63,7 +63,7 @@ def test_failing_fixture_and_missing_client_are_rejected():
     assert CERTIFY.validate(failed, "simulated-fail", False, 36500)
     value = passing()
     value["records"].pop()
-    assert "exactly the three clients" in "\n".join(errors(value))
+    assert "exactly the certified clients" in "\n".join(errors(value))
 
 
 def test_candidate_freshness_and_windows_identity_are_binding():
@@ -73,7 +73,7 @@ def test_candidate_freshness_and_windows_identity_are_binding():
     value["contract_date"] = "2000-01-01"
     result = errors(value)
     assert any("candidate commit mismatch" in item for item in result)
-    assert any("Windows CLI identity" in item for item in result)
+    assert any("only a CLI identity" in item for item in result)
     assert any("stale" in item for item in result)
 
 
@@ -162,7 +162,7 @@ def test_public_generator_entrypoint_validates_and_renders_support_matrix(tmp_pa
     assert result.returncode == 0, result.stdout + result.stderr
     assert json.loads(result.stdout)["passed"] is True
     text = output.read_text(encoding="utf-8")
-    assert text.count("| CLI |") == 3
+    assert text.count("| CLI |") == 4
     assert "simulated only" in text
     assert subprocess.run([*command, "--check"]).returncode == 0
 
@@ -255,6 +255,7 @@ def _native_observations(tmp_path: Path, *, candidate: str) -> Path:
         "claude-code-cli": "claude",
         "codex-cli": "codex",
         "github-copilot-cli": "copilot",
+        "omp-cli": "omp",
     }
     for client, directory in paths.items():
         source = ROOT / "tests" / "certification" / directory / "windows-native.json"
@@ -446,3 +447,21 @@ def test_default_freshness_window_still_rejects_the_fixed_fixture():
         pytest.skip("fixture still inside the default window")
     assert result.returncode == 1
     assert "stale" in result.stdout
+
+
+def test_a_record_certifies_the_platform_it_ran_on():
+    """ADR-048: a native record names its platform and certifies only that one."""
+    value = passing()
+    record = value["records"][0]
+    record["os"] = "linux"
+    record["platforms"]["linux"] = {"status": "pass"}
+    assert not [item for item in errors(value) if "is not passing" in item]
+
+    record["platforms"]["linux"] = {"status": "not-run", "reason": "not run yet"}
+    assert any("linux evidence is not passing" in item for item in errors(value))
+
+
+def test_an_unknown_platform_is_refused():
+    value = passing()
+    value["records"][0]["os"] = "solaris"
+    assert any("known platform" in item for item in errors(value))

@@ -167,6 +167,7 @@ def detailed_detection(
             "codex": "CODEX_HOME",
             "copilot": "COPILOT_HOME",
             "pi": "PI_CODING_AGENT_DIR",
+            "omp": "OMP_HOME",
         }[name]
         marker = current[1] if current else {}
         source = marker.get("source") if isinstance(marker.get("source"), str) else None

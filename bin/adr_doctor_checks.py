@@ -365,13 +365,26 @@ def check_pi_package(plugin_root: Path) -> list[dict]:
         summary="; ".join(problems) if problems else "Pi package manifest and extension load",
         actions=[{"detail": "Reinstall ADR Kit for pi."}] if problems else [],
     )
-    from clients.installer.pi_native import (
-        is_adr_kit_package,
-        pi_configured_packages,
-        pi_installed_version,
-    )
+    # Read Pi's user settings directly: the mirrored client trees carry only
+    # the shared installer modules, and this check must not import a module
+    # that exists only in the canonical tree.
+    import os
 
-    configured = [entry for entry in pi_configured_packages() if is_adr_kit_package(entry)]
+    agent = os.environ.get("PI_CODING_AGENT_DIR")
+    settings_path = (
+        Path(agent) if agent else Path.home() / ".pi" / "agent"
+    ) / "settings.json"
+    configured: list[str] = []
+    try:
+        document = json.loads(settings_path.read_text(encoding="utf-8"))
+        entries = document.get("packages") if isinstance(document, dict) else []
+        configured = [
+            entry if isinstance(entry, str) else str(entry.get("source", ""))
+            for entry in (entries or [])
+        ]
+        configured = [entry for entry in configured if "adr-kit" in entry.lower()]
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        configured = []
     bridge = check(
         "pi-mcp-bridge", client="pi",
         status="healthy" if configured else "unsupported",
@@ -380,8 +393,47 @@ def check_pi_package(plugin_root: Path) -> list[dict]:
             f"adr-kit MCP bridge configured via Pi package {configured[0]}"
             if configured else "ADR Kit Pi package not configured in Pi settings"
         ),
-        evidence=[{"version": pi_installed_version()}] if configured else [],
         actions=[{"detail": "Run the installer with --clients pi."}] if not configured else [],
+    )
+    return [package, bridge]
+
+
+
+def check_omp_package(plugin_root: Path) -> list[dict]:
+    """OMP extension load and MCP bridge status from the package surface."""
+    manifest = plugin_root / "package.json"
+    extension = plugin_root / "omp" / "extension.ts"
+    problems = []
+    try:
+        omp_block = json.loads(manifest.read_text(encoding="utf-8")).get("omp") or {}
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        omp_block = {}
+    if not omp_block.get("extensions"):
+        problems.append("package.json carries no omp.extensions manifest")
+    if not extension.is_file():
+        problems.append("omp/extension.ts is missing")
+    package = check(
+        "omp-package", client="omp",
+        status="failed" if problems else "healthy",
+        required=False,
+        summary="; ".join(problems) if problems else "OMP extension declared and present",
+        actions=[{"detail": "Reinstall ADR Kit for omp."}] if problems else [],
+    )
+    try:
+        servers = json.loads(
+            (plugin_root / ".mcp.json").read_text(encoding="utf-8")
+        ).get("mcpServers", {})
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        servers = {}
+    bridge = check(
+        "omp-mcp-bridge", client="omp",
+        status="healthy" if "adr-kit" in servers else "failed",
+        required=False,
+        summary=(
+            "adr-kit MCP server registered in .mcp.json"
+            if "adr-kit" in servers else "adr-kit MCP server missing from .mcp.json"
+        ),
+        actions=[{"detail": "Reinstall ADR Kit for omp."}] if "adr-kit" not in servers else [],
     )
     return [package, bridge]
 
@@ -436,8 +488,18 @@ def run_client_checks(
             ),
             evidence=[{"version": client.version, "path": client.executable}] if client else [],
         ))
-        if name == "pi":
-            checks.extend(check_pi_package(plugin_root))
+        if name in {"pi", "omp"}:
+            if client_root(plugin_root, name) is None:
+                checks.append(check(
+                    "pi-package" if name == "pi" else "omp-package",
+                    client=name, status="unsupported", required=False,
+                    summary=f"{name} is not installed in this generated client tree",
+                ))
+                continue
+            checks.extend(
+                check_pi_package(plugin_root) if name == "pi"
+                else check_omp_package(plugin_root)
+            )
             continue
         checks.append(
             check_mcp_launcher(

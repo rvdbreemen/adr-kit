@@ -8,7 +8,7 @@ carries no ADR logic. Pi is installable through `install-agent-envs.py
 --clients pi` and reported by `adr-doctor`, but it is not in the certified
 three-client registry (`clients/capabilities.json`) or the release gate.
 
-Verified on Pi 1.12.0, Windows.
+The client version used for verification is recorded with the evidence in `tests/certification/pi/`.
 
 ## Install
 

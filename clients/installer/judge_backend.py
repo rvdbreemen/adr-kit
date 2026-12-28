@@ -32,6 +32,7 @@ HOST_CLIENT_IDS = {
     "codex": "codex-cli",
     "copilot": "github-copilot-cli",
     "pi": "pi-cli",
+    "omp": "omp-cli",
 }
 
 

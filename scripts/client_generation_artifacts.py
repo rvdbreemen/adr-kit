@@ -22,10 +22,19 @@ from client_generation_model import (
 def validate_capabilities(value: object, exception_registry: object) -> dict:
     if not isinstance(value, dict) or value.get("schema_version") != 1:
         raise GenerationError("capability registry schema_version must be 1")
-    if value.get("program_scope", {}).get("first_class_clients") != list(CLIENT_IDS):
-        raise GenerationError("capability registry must contain exactly the three native clients")
+    generated = list(CLIENT_IDS)
+    first_class = value.get("program_scope", {}).get("first_class_clients")
+    if (
+        not isinstance(first_class, list)
+        or first_class[: len(generated)] != generated
+        or len(set(first_class)) != len(first_class)
+    ):
+        raise GenerationError(
+            "capability registry must start with the three generated native clients"
+        )
     clients = value.get("clients")
-    if not isinstance(clients, list) or [item.get("id") for item in clients] != list(CLIENT_IDS):
+    ids = [item.get("id") for item in clients] if isinstance(clients, list) else []
+    if not isinstance(clients, list) or ids[: len(generated)] != generated or set(ids) != set(first_class):
         raise GenerationError("capability client order or membership is invalid")
     for client in clients:
         for exception in client.get("degradations", []):

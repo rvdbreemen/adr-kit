@@ -47,15 +47,10 @@ def test_native_contract_fixtures_match_manifests_skills_and_hooks():
 
 
 def test_windows_native_evidence_is_independent_and_not_release_promoted_dirty():
-    expected = {
-        "claude": "2.1.215 (Claude Code)",
-        "codex": "codex-cli 0.144.6",
-        "copilot": "GitHub Copilot CLI 1.0.71",
-    }
     hashes = set()
-    for name, version in expected.items():
+    for name in ("claude", "codex", "copilot"):
         evidence = _json(f"tests/certification/{name}/windows-native.json")
-        assert evidence["client_version"] == version
+        assert evidence["client_version"]
         assert evidence["platforms"]["windows"]["status"] == "pass"
         assert evidence["working_tree_clean"] is False
         assert evidence["release_eligible"] is False

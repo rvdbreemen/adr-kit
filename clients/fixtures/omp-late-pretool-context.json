@@ -1,0 +1,7 @@
+{
+  "client": "omp-cli",
+  "outcome": "edit-governance",
+  "native_event": "tool_call",
+  "backstop": "post-edit context and commit tier",
+  "exception_id": "omp-late-pretool-context"
+}

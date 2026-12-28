@@ -27,6 +27,7 @@ DEFAULTS: dict[str, Any] = {
         "codex": {"enabled": None},
         "copilot": {"enabled": None},
         "pi": {"enabled": None},
+        "omp": {"enabled": None},
     },
     "doctor": {
         "auto_repair": True,

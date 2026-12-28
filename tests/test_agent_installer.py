@@ -72,6 +72,7 @@ def test_detects_only_verified_cli_executables(tmp_path: Path):
         "codex": "codex-cli 0.144.5",
         "copilot": "GitHub Copilot CLI 1.0.70.",
         "pi": "1.12.0",
+        "omp": "omp/19.8.15",
     }
     for name in installer.SUPPORTED:
         path = tmp_path / "bin with spaces" / f"{name}.exe"
@@ -1022,6 +1023,7 @@ def _effective_settings():
             "codex": {"enabled": None},
             "copilot": {"enabled": None},
             "pi": {"enabled": None},
+            "omp": {"enabled": None},
         }
     }
 

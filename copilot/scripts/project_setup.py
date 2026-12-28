@@ -21,6 +21,8 @@ CLIENT_FILES = {
     "codex": (Path("AGENTS.md"), "CODEX"),
     "claude": (Path("CLAUDE.md"), "CLAUDE"),
     "copilot": (Path(".github/copilot-instructions.md"), "COPILOT"),
+    "pi": (Path("AGENTS.md"), "PI"),
+    "omp": (Path("AGENTS.md"), "OMP"),
 }
 LEGACY_GUIDES = {
     "codex": Path(".agents/adr-kit-guide.md"),
@@ -55,6 +57,14 @@ def marker_block(client: str) -> str:
         "copilot": (
             "Use the ADR Kit context, ADR authoring, and judge prompts before "
             "implementation, architectural decisions, and commit."
+        ),
+        "pi": (
+            "Use /skill:context before implementation, /skill:adr for new "
+            "decisions, and /skill:judge before commit."
+        ),
+        "omp": (
+            "Use /skill:context before implementation, /skill:adr for new "
+            "decisions, and /skill:judge before commit."
         ),
     }
     return (
@@ -250,8 +260,12 @@ def collect_changes(
             )
         )
 
+    seen_instruction_files: set[Path] = set()
     for client in selected:
         relative, _ = CLIENT_FILES[client]
+        if relative in seen_instruction_files:
+            continue
+        seen_instruction_files.add(relative)
         path = root / relative
         old = path.read_bytes() if path.exists() else None
         change = update_instruction(path, old, client)

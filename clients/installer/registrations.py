@@ -122,6 +122,30 @@ def codex_installed_version(client: Client | None, runner: Runner) -> str | None
     return None
 
 
+def omp_installed_version(client: Client | None, runner: Runner) -> str | None:
+    """OMP reports installed plugin versions through its own plugin list."""
+    if client is None:
+        return None
+    try:
+        result = runner([client.executable, "plugin", "list", "--json"])
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode:
+        return None
+    try:
+        document = json.loads(result.stdout or "{}")
+    except json.JSONDecodeError:
+        return None
+    for entry in document.get("marketplace", []) if isinstance(document, dict) else []:
+        if not isinstance(entry, dict) or "adr-kit" not in str(entry.get("id", "")):
+            continue
+        for install in entry.get("entries", []):
+            version = install.get("version") if isinstance(install, dict) else None
+            if isinstance(version, str) and version:
+                return version
+    return None
+
+
 def pi_installed_version(env: Mapping[str, str] | None = None) -> str | None:
     """Pi records the package source; the version is in that package's manifest.
 
@@ -144,4 +168,5 @@ def read_installed_versions(
         "codex": codex_installed_version(clients.get("codex"), runner),
         "copilot": copilot_installed_version(env),
         "pi": pi_installed_version(env),
+        "omp": omp_installed_version(clients.get("omp"), runner),
     }

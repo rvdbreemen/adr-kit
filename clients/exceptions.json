@@ -24,6 +24,12 @@
       "fixture": "clients/fixtures/copilot-lifecycle-event-limit.json",
       "rationale": "Copilot CLI does not expose SubagentStart or PreCompact lifecycle hooks.",
       "user_effect": "Session and prompt context stay native, while generated workflow guidance requires selected ADR context to be carried forward without broadening."
+    },
+    {
+      "id": "omp-late-pretool-context",
+      "fixture": "clients/fixtures/omp-late-pretool-context.json",
+      "rationale": "OMP delivers tool_call context after the tool batch settles, so pre-edit context reaches the model with the post-edit context.",
+      "user_effect": "The governing decision arrives after the write; the post-edit context reports drift and the commit tier remains the blocking gate."
     }
   ]
 }

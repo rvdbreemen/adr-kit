@@ -3,13 +3,13 @@
 ADR Kit supports [OMP](https://github.com/can1357/oh-my-pi) through a native
 extension that ships in the same plugin as the Claude Code distribution. The
 extension is a thin adapter over the shared Python engines. ADR-050 accepts OMP
-as the fourth certified client, amending ADR-010's client list. Certification
-is in progress: OMP is not yet in `clients/capabilities.json`, the automatic
-installer, `adr-doctor` or the generated
-[client support matrix](../client-support.md), and no native OMP record exists
-yet, so OMP is not claimed as certified (ADR-048). That work ships in v0.62.0.
+as the fourth certified client, amending ADR-010's client list. OMP is
+registered in `clients/capabilities.json`, detected by the installer
+(`--clients omp`) and reported by `adr-doctor`. A native Windows record lives at
+`tests/certification/omp/windows-native.json`; until that record passes and is
+bound to a release commit, no document claims OMP is certified (ADR-048).
 
-Verified on OMP 18.12.5, Windows.
+The client version used for verification is recorded in `tests/certification/omp/windows-native.json`.
 
 ## Install
 
@@ -30,8 +30,8 @@ plugin under
 `~/.omp/plugins/cache/plugins/rvdbreemen-adr-kit___adr-kit___<version>/`. It
 registers the plugin under the npm name from the root `package.json`,
 `@rvdbreemen/adr-kit-opencode`, and loads the extension that file declares
-under `omp.extensions`. `scripts/install-agent-envs.py` does not detect or
-install OMP.
+under `omp.extensions`. `scripts/install-agent-envs.py --clients omp` detects and manages OMP through
+its own plugin commands.
 
 Then initialize each project once:
 

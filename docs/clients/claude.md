@@ -59,5 +59,6 @@ pause for confirmation. Use Claude's disable command for a reversible pause,
 or `python scripts/install-agent-envs.py --clients claude --remove` to remove
 only ADR Kit-owned registration and payloads. Reinstall is idempotent.
 
-Windows native certification uses Claude Code 2.1.215. macOS and Linux are
-best-effort and were not run in this Windows certification pass.
+Windows native certification uses the client version recorded in
+`tests/certification/claude/windows-native.json`. macOS and Linux are covered
+only by a record for that platform (ADR-048).

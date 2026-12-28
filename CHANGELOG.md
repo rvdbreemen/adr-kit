@@ -23,6 +23,19 @@ All notable changes to `adr-kit` are documented in this file. The format follows
   three days. Blank issues are disabled in favor of Discussions, and a
   session-start notice reports how many items are waiting (TASK-217).
 
+### Changed
+
+- Native certification now accepts a record per client and platform
+  (`tests/certification/<client>/<os>-native.json`), keeps platform claims tied
+  to the record that measured them, and reads client versions from the evidence
+  instead of hardcoding them (ADR-048, TASK-224). The credentialed-session
+  runbook lives in docs/RELEASING.md.
+
+- OMP is registered as a fourth native client in the capability registry,
+  schemas, certification validator and support matrix; the installer detects
+  and manages it (`--clients omp`) and `adr-doctor` reports its extension and
+  MCP bridge (ADR-050, TASK-240).
+
 ### Fixed
 
 - The release driver names the failing pytest node ids instead of only the
