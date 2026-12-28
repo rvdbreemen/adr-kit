@@ -5,8 +5,14 @@ title: >-
   0.36.0 evidence
 status: In Progress
 assignee: []
-created_date: '2026-10-11 16:07'
+created_date: '2026-10-11T16:07:00Z'
+updated_date: '2026-12-28T19:26:45Z'
+field_updated_at:
+  content: '2026-12-28T19:26:45.283Z'
 labels: []
+milestone: >-
+  Remaining: AC4 needs real Linux (and macOS) native observations captured on
+  those platforms; everything else landed.
 dependencies:
   - TASK-223
 references:
@@ -16,6 +22,9 @@ references:
   - scripts/client_evidence.py
   - tests/certification
 ordinal: 68000
+workflow_history:
+  - at: '2026-12-28T19:26:43Z'
+    checked: {ac: [1, 2, 3, 5, 6]}
 ---
 
 ## Description
@@ -26,10 +35,10 @@ The certification evidence in tests/certification is from ADR Kit 0.36.0: it is 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 ADR-048 amends ADR-010 and is accepted by the maintainer
-- [ ] #2 The validator, assembler and support matrix accept native evidence per platform (Windows, macOS, Linux), and a record certifies only the platform it ran on
-- [ ] #3 No test or document hard-codes a client version that the evidence records; each reads it from the evidence
+- [x] #1 ADR-048 amends ADR-010 and is accepted by the maintainer
+- [x] #2 The validator, assembler and support matrix accept native evidence per platform (Windows, macOS, Linux), and a record certifies only the platform it ran on
+- [x] #3 No test or document hard-codes a client version that the evidence records; each reads it from the evidence
 - [ ] #4 Linux native observations for Claude Code, Codex and Copilot at the newest stable versions record every model-free outcome and mark model-dependent outcomes not-run with a reason
-- [ ] #5 A runbook states what a session with credentials must run to complete the records
-- [ ] #6 The full suite passes
+- [x] #5 A runbook states what a session with credentials must run to complete the records
+- [x] #6 The full suite passes
 <!-- AC:END -->

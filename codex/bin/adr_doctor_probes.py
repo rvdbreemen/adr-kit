@@ -69,11 +69,12 @@ def _codex_trusted_hooks() -> list[str]:
 
 
 def _native_deep(root: Path, name: str, executable: str) -> dict:
-    command = (
-        [executable, "plugin", "list", "--json"]
-        if name in {"claude", "codex"}
-        else [executable, "plugin", "list"]
-    )
+    if name in {"claude", "codex"}:
+        command = [executable, "plugin", "list", "--json"]
+    elif name == "pi":
+        command = [executable, "list", "--approve"]
+    else:
+        command = [executable, "plugin", "list"]
     try:
         result = _command(command, cwd=root, timeout=10)
     except (OSError, subprocess.SubprocessError) as exc:
