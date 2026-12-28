@@ -13,6 +13,11 @@ All notable changes to `adr-kit` are documented in this file. The format follows
   canonical skills and `prompts/pi-cli/` prompt templates. Pi records `pi-cli`
   as the judge host and runs LLM passes through `pi -p` (TASK-247).
 
+- `install-agent-envs.py --clients pi` detects Pi, installs, updates and
+  removes the ADR Kit package through Pi's own package manager, preserving
+  unrelated Pi settings. `adr-doctor` reports the Pi package load and MCP
+  bridge status (TASK-247.3).
+
 - A deterministic daily GitHub Actions triage sweep labels unanswered external
   issues and discussions `needs-triage` and mentions the maintainer once after
   three days. Blank issues are disabled in favor of Discussions, and a

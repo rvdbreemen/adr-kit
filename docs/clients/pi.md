@@ -4,15 +4,21 @@ ADR Kit supports [Pi](https://pi.dev/) as a native package. The repository is
 itself an installable Pi package: `package.json` declares the `pi` manifest
 that points at the extension, the canonical skills and the Pi prompt
 templates. The extension is a thin adapter over the shared Python engines and
-carries no ADR logic. Pi is not in the certified three-client registry
-(`clients/capabilities.json`) and is not in the automatic installer, the
-native doctor or the release gate.
+carries no ADR logic. Pi is installable through `install-agent-envs.py
+--clients pi` and reported by `adr-doctor`, but it is not in the certified
+three-client registry (`clients/capabilities.json`) or the release gate.
 
 Verified on Pi 1.12.0, Windows.
 
 ## Install
 
-Pi installs the package from npm, git, or a local path:
+The installer detects Pi and can install, update and remove the package for
+you, or you can use Pi's own package manager directly from npm, git, or a
+local path:
+
+```bash
+python scripts/install-agent-envs.py --clients pi
+```
 
 ```bash
 pi install npm:@rvdbreemen/adr-kit

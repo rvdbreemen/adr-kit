@@ -337,6 +337,55 @@ def _vendored_lint_check(root: Path, plugin_root: Path) -> dict[str, Any] | None
     )
 
 
+
+def check_pi_package(plugin_root: Path) -> list[dict]:
+    """Pi package load and MCP bridge status.
+
+    Pi is not a generated client tree, so the generic launcher and hook package
+    checks do not apply. The package is loadable when its manifest points at
+    the extension and the extension registers the MCP server, and it is
+    configured when Pi's own settings list an ADR Kit package.
+    """
+    manifest = plugin_root / "package.json"
+    extension = plugin_root / "pi" / "extension.ts"
+    problems = []
+    try:
+        pi_block = json.loads(manifest.read_text(encoding="utf-8")).get("pi") or {}
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        pi_block = {}
+    if not pi_block.get("extensions"):
+        problems.append("package.json carries no pi.extensions manifest")
+    source = extension.read_text(encoding="utf-8") if extension.is_file() else ""
+    if "registerMcpServer" not in source:
+        problems.append("pi/extension.ts does not register the adr-kit MCP server")
+    package = check(
+        "pi-package", client="pi",
+        status="failed" if problems else "healthy",
+        required=False,
+        summary="; ".join(problems) if problems else "Pi package manifest and extension load",
+        actions=[{"detail": "Reinstall ADR Kit for pi."}] if problems else [],
+    )
+    from clients.installer.pi_native import (
+        is_adr_kit_package,
+        pi_configured_packages,
+        pi_installed_version,
+    )
+
+    configured = [entry for entry in pi_configured_packages() if is_adr_kit_package(entry)]
+    bridge = check(
+        "pi-mcp-bridge", client="pi",
+        status="healthy" if configured else "unsupported",
+        required=False,
+        summary=(
+            f"adr-kit MCP bridge configured via Pi package {configured[0]}"
+            if configured else "ADR Kit Pi package not configured in Pi settings"
+        ),
+        evidence=[{"version": pi_installed_version()}] if configured else [],
+        actions=[{"detail": "Run the installer with --clients pi."}] if not configured else [],
+    )
+    return [package, bridge]
+
+
 def run_client_checks(
     root: Path,
     plugin_root: Path,
@@ -387,6 +436,9 @@ def run_client_checks(
             ),
             evidence=[{"version": client.version, "path": client.executable}] if client else [],
         ))
+        if name == "pi":
+            checks.extend(check_pi_package(plugin_root))
+            continue
         checks.append(
             check_mcp_launcher(
                 plugin_root, name, required=integration_required

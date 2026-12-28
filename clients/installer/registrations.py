@@ -122,6 +122,16 @@ def codex_installed_version(client: Client | None, runner: Runner) -> str | None
     return None
 
 
+def pi_installed_version(env: Mapping[str, str] | None = None) -> str | None:
+    """Pi records the package source; the version is in that package's manifest.
+
+    Delegates to the installer's reader so the path logic lives in one place.
+    """
+    from .native import pi_installed_version as _read
+
+    return _read()
+
+
 def read_installed_versions(
     clients: Mapping[str, Client],
     *,
@@ -133,4 +143,5 @@ def read_installed_versions(
         "claude": claude_installed_version(env),
         "codex": codex_installed_version(clients.get("codex"), runner),
         "copilot": copilot_installed_version(env),
+        "pi": pi_installed_version(env),
     }
