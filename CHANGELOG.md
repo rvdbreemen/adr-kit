@@ -4,6 +4,22 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+
+## [0.63.0] - 2026-12-28
+
+A minor release that adds native Pi package support and turns external-feedback
+triage into a daily deterministic sweep. Pi joins as an installable native
+package with its own extension, installer and doctor support; OMP is
+registered as a fourth native client and certification now records evidence per
+platform.
+
+**Upgrading.** Pi users can install with
+`python scripts/install-agent-envs.py --clients pi` or
+`pi install npm:@rvdbreemen/adr-kit-opencode`. Rerun the installer on any
+machine to pick up the new release; restart the clients afterwards. Scripts
+that parse `adr-doctor` output now also report `pi-package`, `pi-mcp-bridge`,
+`omp-package` and `omp-mcp-bridge` checks.
+
 ### Added
 
 - Native Pi package support: `pi/extension.ts` registers the adr-kit MCP server,
@@ -3624,7 +3640,8 @@ The kit now operates in three coordinated modes that match how an AI coding agen
 
 The anti-rationalization guards pattern is adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). The verification gates pattern is adapted from [trailofbits/skills](https://github.com/trailofbits/skills). Both patterns were first combined into a single ADR skill by [Jim van den Breemen's adr-skill](https://github.com/Jvdbreemen/adr-skill); `adr-kit` builds on that combination.
 
-[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.62.0...HEAD
+[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.63.0...HEAD
+[0.63.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.1...v0.62.0
 [0.61.1]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.0...v0.61.1
 [0.61.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.60.0...v0.61.0
