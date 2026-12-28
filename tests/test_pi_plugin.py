@@ -1,4 +1,4 @@
-"""Bun harness and packaging contracts for the native Pi package (ADR-050).
+"""JS runtime harness and packaging contracts for the native Pi package (ADR-050).
 
 The extension is driven through a stand-in for Pi's `ExtensionAPI`: the
 harness records the handlers and MCP registrations the extension makes, then
@@ -22,9 +22,38 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUN = shutil.which("bun")
+def _js_runtime() -> list[str] | None:
+    """Return the argv prefix of a runtime that can import the .ts extension.
+
+    Pi runs extensions on Node, so Node is tried first. Type stripping is
+    available by default from Node 23 and behind a flag on Node 22.6+; Bun is
+    the fallback for machines that only have it.
+    """
+    node = shutil.which("node")
+    if node:
+        probe = subprocess.run(
+            [node, "-e", "process.stdout.write(process.versions.node)"],
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+        parts = probe.stdout.strip().split(".")
+        if probe.returncode == 0 and len(parts) >= 2 and parts[0].isdigit():
+            major, minor = int(parts[0]), int(parts[1])
+            if major >= 23:
+                return [node]
+            if major == 22 and minor >= 6:
+                return [node, "--experimental-strip-types"]
+    bun = shutil.which("bun")
+    if bun:
+        return [bun, "run"]
+    return None
+
+
+JS_RUNTIME = _js_runtime()
 requires_bun = pytest.mark.skipif(
-    BUN is None, reason="Bun is required for the Pi extension harness"
+    JS_RUNTIME is None,
+    reason="A Node 22.6+ or Bun runtime is required for the Pi extension harness",
 )
 
 ADR = """---
@@ -149,7 +178,7 @@ console.log(JSON.stringify(out));
     run_env["ADR_KIT_NO_LLM"] = "1"
     run_env.update(env or {})
     result = subprocess.run(
-        [BUN, "run", str(harness)],
+        [*JS_RUNTIME, str(harness)],
         cwd=project,
         env=run_env,
         capture_output=True,
@@ -499,8 +528,10 @@ def test_a_hook_that_never_answers_never_blocks_a_tool(tmp_path):
     (slow / "bin" / "adr-mcp").write_text("", encoding="utf-8")
     (slow / "skills").mkdir()
     (slow / "hooks").mkdir()
+    # A hook that ignores SIGTERM still must not hold the event past its deadline.
     (slow / "hooks" / "adr-hook.py").write_text(
-        "import time\ntime.sleep(30)\n", encoding="utf-8"
+        "import signal, time\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\ntime.sleep(30)\n",
+        encoding="utf-8",
     )
     started = time.monotonic()
     out = _drive(
@@ -512,7 +543,36 @@ def test_a_hook_that_never_answers_never_blocks_a_tool(tmp_path):
     elapsed = time.monotonic() - started
 
     assert out["edit"] is None
-    assert elapsed < 15
+    assert elapsed < 10
+
+
+@requires_bun
+def test_a_hook_that_exits_before_reading_its_payload_does_not_crash_pi(tmp_path):
+    project = _project(tmp_path / "project")
+    broken = tmp_path / "broken-root"
+    (broken / "bin").mkdir(parents=True)
+    (broken / "bin" / "adr-mcp").write_text("", encoding="utf-8")
+    (broken / "skills").mkdir()
+    (broken / "hooks").mkdir()
+    # Exits without reading stdin, so an 8 KiB write hits a closed pipe (EPIPE).
+    (broken / "hooks" / "adr-hook.py").write_text(
+        "import os\nos._exit(0)\n", encoding="utf-8"
+    )
+    big_prompt = json.dumps("x" * 8192)
+    out = _drive(
+        project,
+        tmp_path,
+        f"""
+out.start = await call("before_agent_start", {{
+  type: "before_agent_start",
+  prompt: {big_prompt},
+  systemPrompt: [],
+}});
+""",
+        env={"ADR_KIT_ROOT": str(broken)},
+    )
+
+    assert "message" not in out["start"]
 
 
 @requires_bun
@@ -525,6 +585,17 @@ def test_a_project_path_with_spaces_is_quoted_correctly(tmp_path):
     )
 
     assert "ADR-001" in out["sentMessages"][0]["message"]["content"]
+
+
+def test_the_extension_does_not_require_a_bun_runtime():
+    source = (ROOT / "pi" / "extension.ts").read_text(encoding="utf-8")
+
+    # Pi loads extensions under Node; a bare Bun global fails at import time.
+    assert "declare const Bun" not in source
+    for forbidden in ("Bun.spawn(", "Bun.spawnSync(", "Bun.which("):
+        assert forbidden not in source
+    # Pi 1.12's setLabel labels a session entry and throws while loading.
+    assert "setLabel" not in source
 
 
 def test_the_extension_makes_no_network_calls():

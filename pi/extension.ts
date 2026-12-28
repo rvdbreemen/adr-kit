@@ -5,8 +5,9 @@
 // MCP server and forwards Pi lifecycle events to the shared Python hook core.
 // Every ADR decision is made by `hooks/adr-hook.py`; this module carries no
 // ADR domain logic.
+import { spawn, spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
+import { delimiter, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 type AnyRecord = Record<string, any>
@@ -16,8 +17,6 @@ type HookResult = {
   denied: boolean
   reason: string
 }
-
-type HookOutcome = { timedOut: boolean; value: string; exitCode: number }
 
 type HandlerContext = {
   cwd: string
@@ -29,33 +28,28 @@ type Handler = (event: AnyRecord, ctx: HandlerContext) => Promise<AnyRecord | vo
 type ExtensionAPI = {
   on(event: string, handler: Handler): void
   registerMcpServer?(name: string, config: AnyRecord): void
-  setLabel?(label: string): void
   sendMessage?(message: AnyRecord, options?: AnyRecord): void
 }
 
-type HookProcess = {
-  stdin: { write(value: string): void; end(): void }
-  stdout: ReadableStream<Uint8Array>
-  exited: Promise<number>
-  kill(): void
-}
-
-declare const Bun: {
-  spawn(
-    command: string[],
-    options: {
-      cwd: string
-      stdin: "pipe"
-      stdout: "pipe"
-      stderr: "ignore"
-      env: Record<string, string | undefined>
-    },
-  ): HookProcess
-  spawnSync(
-    command: string[],
-    options: { stdout: "ignore"; stderr: "ignore"; timeout: number },
-  ): { exitCode: number | null }
-  which(name: string): string | null
+// Node.js replacement for Bun.which: search PATH, honouring PATHEXT on Windows.
+function findExecutable(name: string): string | undefined {
+  const hasExt = /\.[^\\/]+$/.test(name)
+  const exts = process.platform === "win32" && !hasExt
+    ? (process.env.PATHEXT || ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean)
+    : [""]
+  const dirs = (process.env.PATH || "").split(delimiter).filter(Boolean)
+  for (const dir of dirs) {
+    const base = join(dir, name)
+    for (const ext of exts) {
+      const candidate = base + ext
+      try {
+        if (existsSync(candidate)) return candidate
+      } catch {
+        // Ignore unreadable PATH entries and keep searching.
+      }
+    }
+  }
+  return undefined
 }
 
 const PACKAGE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -122,14 +116,15 @@ function resolvePython(): string[] {
   const candidates = [["python3"], ["python"]]
   if (process.platform === "win32") candidates.push(["py", "-3"])
   for (const [name, ...args] of candidates) {
-    const executable = Bun.which(name)
+    const executable = findExecutable(name)
     if (!executable) continue
     try {
-      const probe = Bun.spawnSync(
-        [executable, ...args, "-c", "import sys; sys.exit(sys.version_info < (3, 10))"],
-        { stdout: "ignore", stderr: "ignore", timeout: 5000 },
+      const probe = spawnSync(
+        executable,
+        [...args, "-c", "import sys; sys.exit(sys.version_info < (3, 10))"],
+        { stdio: "ignore", timeout: 5000 },
       )
-      if (probe.exitCode === 0) return [executable, ...args]
+      if (probe.status === 0) return [executable, ...args]
     } catch {
       // Not runnable here; try the next candidate.
     }
@@ -216,7 +211,6 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
   })
 
   let python: string[] | undefined
-  pi.setLabel?.("ADR Kit")
 
   async function runHook(
     cwd: string,
@@ -227,37 +221,63 @@ export default function adrKitPiExtension(pi: ExtensionAPI): void {
   ): Promise<HookResult> {
     python ??= resolvePython()
     if (!python.length) return NO_RESULT
-    let child: HookProcess
+    let child
     try {
-      child = Bun.spawn([...python, hook, "--client", "claude-code-cli", "--event", event], {
+      child = spawn(python[0], [...python.slice(1), hook, "--client", "claude-code-cli", "--event", event], {
         cwd,
-        stdin: "pipe",
-        stdout: "pipe",
-        stderr: "ignore",
+        stdio: ["pipe", "pipe", "ignore"],
         // The hook renders Claude-shaped output for this adapter, but the LLM
         // layers must run on Pi's own model (ADR-049, ADR-050).
         env: { ...process.env, ADR_KIT_HOST_CLIENT: "pi-cli" },
       })
-      child.stdin.write(JSON.stringify({ cwd, hook_event_name: event, session_id: session, ...payload }))
-      child.stdin.end()
     } catch {
       return NO_RESULT
     }
 
-    const deadline = Promise.withResolvers<HookOutcome>()
-    const timer = setTimeout(() => deadline.resolve({ timedOut: true, value: "", exitCode: -1 }), timeoutMs)
-    const completed = Promise.all([
-      new Response(child.stdout).text().catch(() => ""),
-      child.exited.catch(() => -1),
-    ]).then(([value, exitCode]): HookOutcome => ({ timedOut: false, value, exitCode }))
-    const result = await Promise.race([completed, deadline.promise])
-    clearTimeout(timer)
-    if (result.timedOut) {
-      try { child.kill() } catch { /* fail open */ }
-      return NO_RESULT
+    // A hook that exits before reading its payload emits an asynchronous
+    // EPIPE on stdin. Unhandled, that stream error terminates the Pi process.
+    child.stdin?.on("error", () => {})
+
+    let value = ""
+    child.stdout?.setEncoding("utf8")
+    child.stdout?.on("data", (chunk: string) => { value += chunk })
+    const exited = new Promise<number>((resolveExit) => {
+      let settled = false
+      const done = (code: number) => {
+        if (settled) return
+        settled = true
+        resolveExit(code)
+      }
+      child.on("error", () => done(-1))
+      child.on("close", (code) => done(code ?? -1))
+    })
+
+    try {
+      child.stdin?.write(JSON.stringify({ cwd, hook_event_name: event, session_id: session, ...payload }))
+      child.stdin?.end()
+    } catch {
+      // The hook is fail-open; a broken pipe just yields no context.
     }
-    if (result.exitCode !== 0) return NO_RESULT
-    const parsed = extractHookResult(result.value.slice(0, MAX_OUTPUT_CHARS))
+
+    // The deadline must resolve on its own: a hook that ignores SIGTERM, or a
+    // descendant that keeps the pipe open, would otherwise outlive it.
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timedOut = new Promise<null>((resolveTimeout) => {
+      timer = setTimeout(() => {
+        // SIGTERM is not enough: a hook that ignores it must not hold the event.
+        try { child.kill("SIGKILL") } catch { /* fail open */ }
+        // Drop the pipes and unref the child so an abandoned hook cannot keep
+        // this process alive after the handler has returned.
+        try { child.stdout?.destroy() } catch { /* fail open */ }
+        try { child.stdin?.destroy() } catch { /* fail open */ }
+        try { child.unref() } catch { /* fail open */ }
+        resolveTimeout(null)
+      }, timeoutMs)
+    })
+    const result = await Promise.race([exited.then((code) => ({ code })), timedOut])
+    clearTimeout(timer)
+    if (result === null || result.code !== 0) return NO_RESULT
+    const parsed = extractHookResult(value.slice(0, MAX_OUTPUT_CHARS))
     return { ...parsed, context: piCommands(parsed.context) }
   }
 
