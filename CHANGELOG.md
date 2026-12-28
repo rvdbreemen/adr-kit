@@ -4,6 +4,27 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Native Pi package support: `pi/extension.ts` registers the adr-kit MCP server,
+  forwards Pi's lifecycle events (`session_start`, `before_agent_start`,
+  `tool_call`, `tool_result`, `session.compacting`) to the shared Python hook
+  core with fail-open behavior and duplicate-load protection, and ships the
+  canonical skills and `prompts/pi-cli/` prompt templates. Pi records `pi-cli`
+  as the judge host and runs LLM passes through `pi -p` (TASK-247).
+
+- A deterministic daily GitHub Actions triage sweep labels unanswered external
+  issues and discussions `needs-triage` and mentions the maintainer once after
+  three days. Blank issues are disabled in favor of Discussions, and a
+  session-start notice reports how many items are waiting (TASK-217).
+
+### Fixed
+
+- The release driver names the failing pytest node ids instead of only the
+  summary count, detects a tag the publish workflow created on origin, and no
+  longer refuses a resume whose only gap is this release's own pending syncback
+  (TASK-246).
+
 ## [0.61.1] - 2026-11-19
 
 This patch restores Codex lifecycle hooks on Windows and fixes ADR index
