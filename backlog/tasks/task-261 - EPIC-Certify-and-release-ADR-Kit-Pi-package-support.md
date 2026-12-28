@@ -1,7 +1,7 @@
 ---
-id: TASK-247
+id: TASK-261
 title: EPIC - Certify and release ADR Kit Pi package support
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-28T18:22:21Z'
 updated_date: '2026-12-28T19:41:40Z'
