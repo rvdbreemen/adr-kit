@@ -1048,6 +1048,7 @@ def test_no_host_command_carries_a_model_flag():
     aj = _load_judge_module()
     assert set(aj.HOST_COMMANDS) == {
         "claude-code-cli", "codex-cli", "github-copilot-cli", "opencode-cli", "omp-cli",
+        "pi-cli",
         "hermes-cli",
     }
     for client, command in aj.HOST_COMMANDS.items():

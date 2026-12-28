@@ -402,6 +402,27 @@ in this certification gate; run
 `python -m pytest -q tests/test_opencode_package.py tests/test_opencode_plugin.py`
 on a machine with Bun when OpenCode package or API behavior changes.
 
+#### Completing a record in a session with credentials (ADR-048)
+
+A record certifies the platform it ran on: `tests/certification/<client>/<os>-native.json`.
+Model-free outcomes can be recorded without credentials; the model-dependent
+outcomes (workflow invocation, event probes) need a logged-in session on the
+platform the record names. In that session, on a clean checkout of the
+candidate commit:
+
+```bash
+git rev-parse HEAD                    # the record's source_commit
+python scripts/probe-client-events.py --clients <client-id> \
+  --output tests/certification/<client>/<os>-native.json
+python scripts/build-client-adapters.py \
+  --assemble-native <dir> --candidate-commit "$(git rev-parse HEAD)" --platform <os>
+```
+
+Set every model-dependent outcome that was not measured to `not-run` with its
+reason and keep `release_eligible: false` until every required outcome is
+recorded on that platform. The support matrix and `docs/clients/*.md` claim
+certification only where a passing record exists.
+
 ### 6. Publish to maintainer machines (prepared-directory source)
 
 End users on the git source are already served by step 3. Machines on the local

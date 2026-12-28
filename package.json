@@ -1,6 +1,6 @@
 {
   "name": "@rvdbreemen/adr-kit-opencode",
-  "version": "0.62.0",
+  "version": "0.63.0",
   "description": "Native OpenCode plugin for ADR Kit, backed by the shared deterministic Python engines.",
   "type": "module",
   "main": "./opencode/plugin.ts",
@@ -9,6 +9,7 @@
   "homepage": "https://github.com/rvdbreemen/adr-kit",
   "keywords": [
     "opencode",
+    "pi-package",
     "adr",
     "architecture-decision-records",
     "agent-plugin",
@@ -22,9 +23,22 @@
       "./omp/extension.ts"
     ]
   },
+  "pi": {
+    "extensions": [
+      "./pi/extension.ts"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/pi-cli/*.md"
+    ]
+  },
   "files": [
     "opencode/plugin.ts",
     "omp/extension.ts",
+    "pi/extension.ts",
+    "prompts/pi-cli/*.md",
     "bin/adr",
     "bin/adr-*",
     "bin/*.py",

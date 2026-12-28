@@ -26,7 +26,7 @@ edited, every commit is checked against declarative rules with `file:line`
 citations, and a guardian watches for decisions that have drifted out of date.
 One toolkit covers the whole lifecycle (capture, enforce, maintain, retire)
 across Claude Code, OpenAI Codex, the standalone GitHub Copilot CLI, OpenCode,
-OMP (oh-my-pi), and Hermes Agent; see [Supported clients](#supported-clients).
+OMP (oh-my-pi), Hermes Agent, and Pi; see [Supported clients](#supported-clients).
 
 **For the agent, it removes the guessing.** Instead of reading every ADR, or
 none, it queries a generated index and gets a ranked, explained shortlist for
@@ -151,8 +151,9 @@ delivered and how much of it is certified:
 | OpenAI Codex CLI | Certified | `install-agent-envs.py` or `codex plugin add` | Session, prompt, edit, shell, subagent, compaction | [docs/clients/codex.md](docs/clients/codex.md) |
 | GitHub Copilot CLI (standalone) | Certified | `install-agent-envs.py` or `copilot plugin install` | Session, prompt, post-edit | [docs/clients/copilot.md](docs/clients/copilot.md) |
 | OpenCode | Native package, not certified | `opencode.json` plugin entry | Prompt, edit, shell, compaction | [docs/clients/opencode.md](docs/clients/opencode.md) |
-| OMP (oh-my-pi) | Native extension; certification in progress | `omp plugin install` from this marketplace | Session, prompt, edit, shell, subagent, compaction | [docs/clients/omp.md](docs/clients/omp.md) |
+| OMP (oh-my-pi) | Native extension; certification pending a passing native record | `install-agent-envs.py --clients omp` or `omp plugin install` | Session, prompt, edit, shell, subagent, compaction | [docs/clients/omp.md](docs/clients/omp.md) |
 | Hermes Agent | Native plugin; certification in progress | `install-agent-envs.py --clients hermes` | Session, prompt, edit, shell, post-edit | [docs/clients/hermes.md](docs/clients/hermes.md) |
+| Pi | Native package, not certified | `install-agent-envs.py --clients pi` or `pi install` | Session, prompt, edit, shell, subagent, compaction | [docs/clients/pi.md](docs/clients/pi.md) |
 | Any other MCP or Agent Skills client | Portable fallback | Manual: MCP server, skills, project guidance | None | [INSTALL.md](INSTALL.md#portable-fallback) |
 
 **Certified** means the client is in `clients/capabilities.json`, the
@@ -335,7 +336,7 @@ For another project, use the published package:
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["@rvdbreemen/adr-kit-opencode@0.62.0"]
+  "plugin": ["@rvdbreemen/adr-kit-opencode@0.63.0"]
 }
 ```
 
@@ -723,7 +724,7 @@ directly after a full-history checkout:
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: rvdbreemen/adr-kit/.github/actions/adr-readiness@v0.62.0
+- uses: rvdbreemen/adr-kit/.github/actions/adr-readiness@v0.63.0
   with:
     adr-dir: docs/adr
 ```
@@ -751,7 +752,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0        # both sides of the diff must be available
-      - uses: rvdbreemen/adr-kit/.github/actions/adr-judge@v0.62.0
+      - uses: rvdbreemen/adr-kit/.github/actions/adr-judge@v0.63.0
         with:
           adr-dir: docs/adr/
 ```
@@ -765,7 +766,7 @@ The action also takes `max-diff-bytes` (default 32 MiB, available from the relea
 ```yaml
 repos:
   - repo: https://github.com/rvdbreemen/adr-kit
-    rev: v0.62.0
+    rev: v0.63.0
     hooks:
       - id: adr-judge
 ```

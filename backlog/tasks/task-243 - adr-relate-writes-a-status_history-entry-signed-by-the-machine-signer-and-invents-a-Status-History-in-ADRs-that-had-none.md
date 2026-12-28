@@ -3,14 +3,22 @@ id: TASK-243
 title: >-
   adr relate writes a status_history entry signed by the machine signer and
   invents a Status History in ADRs that had none
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-18T11:55:00Z'
-updated_date: '2026-11-18T12:29:00Z'
+updated_date: '2026-12-28T18:43:50Z'
+field_updated_at:
+  status: '2026-12-28T18:43:50.891Z'
+  content: '2026-12-28T18:43:50.891Z'
 labels: []
 dependencies: []
 ordinal: 85000
+workflow_history:
+  - at: '2026-12-28T18:43:50Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -23,7 +31,7 @@ bin/adr relate (command_relate) calls ensure_status_history() and append_status_
 <!-- AC:BEGIN -->
 - [x] #1 A test fails on current dev: relate on an ADR without a Status History changes its body (an invented section with a recovered entry)
 - [x] #2 A test fails on current dev: relate appends a status_history entry signed by the configured signer
-- [ ] #3 After the fix relate and relate --remove leave both bodies byte-identical and only change the related frontmatter; existing relate tests stay green; python -m pytest -q green
+- [x] #3 After the fix relate and relate --remove leave both bodies byte-identical and only change the related frontmatter; existing relate tests stay green; python -m pytest -q green
 - [x] #4 CHANGELOG [Unreleased] names the fix
 <!-- AC:END -->
 

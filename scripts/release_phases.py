@@ -88,14 +88,30 @@ def preflight(ctx: Context) -> List[str]:
                 + (f"\nNot written by the release:{listed}" if listed else "")
             )
         notes.append(f"continuing a prepared release: {len(dirty)} release file(s) changed")
-    code, out, _ = script("check-branch-sync.py")
+    code, out, _ = script("check-branch-sync.py", "--format", "json")
     if code == 1:
-        raise ReleaseError(
-            "dev does not carry every published release:\n"
-            + out
-            + "\nMerge main back into dev and land that first. A release branch "
-            "cut from a stale dev collides with main on every version stamp."
-        )
+        # A resume after the tag phase ran: main carries this release and dev
+        # does not yet, because syncback is the very next phase. That gap is
+        # the one the driver is about to close, so refusing it only made the
+        # release impossible to finish (TASK-246).
+        report = {}
+        try:
+            report = json.loads(out)
+        except json.JSONDecodeError:
+            report = {}
+        missing_tags = report.get("missing_tags") or []
+        if missing_tags == [ctx.tag]:
+            notes.append(
+                f"dev is only missing {ctx.tag}; the syncback phase lands it"
+            )
+        else:
+            text = script("check-branch-sync.py")[1] or out
+            raise ReleaseError(
+                "dev does not carry every published release:\n"
+                + text
+                + "\nMerge main back into dev and land that first. A release branch "
+                "cut from a stale dev collides with main on every version stamp."
+            )
     if code == 2:
         notes.append("branch-sync check could not run; treated as infrastructure noise")
     if run(["gh", "auth", "status"])[0] != 0:
@@ -194,8 +210,16 @@ def verify(ctx: Context) -> List[str]:
     code, out, _ = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
     tail = (out.strip().splitlines() or ["no output"])[-1]
     if code != 0:
+        # The summary tail says how many failed, not which. Name them here so
+        # diagnosing a flake does not cost another full 20-minute run (TASK-246).
+        failing = [
+            line.strip()
+            for line in out.splitlines()
+            if line.startswith(("FAILED ", "ERROR "))
+        ]
+        listed = "\nfailing tests:\n" + "\n".join(f"  {line}" for line in failing) if failing else ""
         raise ReleaseError(
-            f"the test suite failed: {tail}\n"
+            f"the test suite failed: {tail}{listed}\n"
             "Before treating this as real, check that no second pytest is "
             "running: a killed background wrapper leaves its child alive, and "
             "two concurrent runs produce failures that are artefacts."
@@ -262,8 +286,17 @@ def verify_tag_done(ctx: Context) -> bool:
 
 
 def verify_tag(ctx: Context) -> List[str]:
-    _wait_until(lambda: git("rev-parse", f"{ctx.tag}^{{}}")[0] == 0, ctx,
-                f"release-publish.yml to create {ctx.tag}")
+    # The workflow creates the tag on origin; a local rev-parse cannot see it
+    # until the ref is fetched, which is what made v0.61.1 wait 45 minutes for
+    # a tag that had existed for minutes (TASK-246).
+    def tag_on_origin() -> bool:
+        code, out, _ = run(
+            ["git", "ls-remote", "--tags", "origin", f"refs/tags/{ctx.tag}"]
+        )
+        return code == 0 and bool(out.strip())
+
+    _wait_until(tag_on_origin, ctx, f"release-publish.yml to create {ctx.tag}")
+    git("fetch", "origin", "--tags", check=True)
     peeled = git("rev-parse", f"{ctx.tag}^{{}}")[1].strip()
     main = _main_sha()
     if peeled != main:

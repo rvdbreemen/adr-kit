@@ -6,7 +6,8 @@
       "claude-code-cli",
       "codex-cli",
       "github-copilot-cli",
-      "hermes-cli"
+      "hermes-cli",
+      "omp-cli"
     ],
     "future_epic": "TASK-43"
   },
@@ -453,6 +454,91 @@
         "updates.mode"
       ],
       "certification_ref": "hermes-cli"
+    },
+    {
+      "id": "omp-cli",
+      "surface": "cli",
+      "platforms": {
+        "windows": "release-required",
+        "macos": "best-effort",
+        "linux": "best-effort"
+      },
+      "required_outcomes": [
+        "workflow-discovery",
+        "task-context",
+        "edit-governance",
+        "mcp",
+        "pre-commit",
+        "lifecycle",
+        "doctor"
+      ],
+      "event_mappings": {
+        "edit-governance": {
+          "outcome": "edit-governance",
+          "mode": "backstop",
+          "native_event": "tool_call",
+          "degradation_id": "omp-late-pretool-context"
+        },
+        "task-context": {
+          "outcome": "task-context",
+          "mode": "native",
+          "native_event": "session_start"
+        },
+        "prompt-context": {
+          "outcome": "task-context",
+          "mode": "native",
+          "native_event": "before_agent_start"
+        },
+        "subagent-context": {
+          "outcome": "task-context",
+          "mode": "native",
+          "native_event": "before_agent_start"
+        },
+        "compaction-context": {
+          "outcome": "task-context",
+          "mode": "native",
+          "native_event": "session.compacting"
+        },
+        "pr-create": {
+          "outcome": "enforcement",
+          "mode": "native",
+          "native_event": "tool_call",
+          "matcher": "bash"
+        },
+        "post-edit-governance": {
+          "outcome": "edit-governance",
+          "mode": "native",
+          "native_event": "tool_result",
+          "matcher": "edit|write|ast_edit"
+        }
+      },
+      "degradations": [
+        {
+          "id": "omp-late-pretool-context",
+          "outcome": "edit-governance",
+          "reason": "OMP delivers tool_call context after the tool batch settles, so pre-edit context reaches the model with the post-edit context.",
+          "user_effect": "The governing decision arrives after the write instead of before it.",
+          "backstop": "The post-edit context reports drift, and the commit tier still blocks a violation on every client.",
+          "blocks_certification": false
+        }
+      ],
+      "probes": {
+        "detect": "omp --version",
+        "install": "scripts/install-agent-envs.py",
+        "update": "scripts/install-agent-envs.py",
+        "rollback": "scripts/install-agent-envs.py",
+        "disable": "scripts/settings.py",
+        "remove": "scripts/install-agent-envs.py",
+        "doctor": "bin/adr-doctor"
+      },
+      "settings_keys": [
+        "clients.enabled",
+        "doctor.repair_safe",
+        "judgment.cloud_enabled",
+        "judgment.local_enabled",
+        "updates.mode"
+      ],
+      "certification_ref": "omp-cli"
     }
   ],
   "certification": {

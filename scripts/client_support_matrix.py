@@ -12,7 +12,9 @@ TASK-138 both landed, and the reason each renderer states its own source.
 
 from __future__ import annotations
 
-CLIENTS = ("claude-code-cli", "codex-cli", "github-copilot-cli", "hermes-cli")
+CLIENTS = (
+    "claude-code-cli", "codex-cli", "github-copilot-cli", "hermes-cli", "omp-cli",
+)
 
 
 #: Which manifest event answers each column of the lifecycle table.
@@ -326,6 +328,7 @@ def support_matrix(bundle: dict) -> str:
         "codex-cli": "Codex CLI",
         "github-copilot-cli": "GitHub Copilot CLI",
         "hermes-cli": "Hermes",
+        "omp-cli": "OMP (oh-my-pi)",
     }
     records = {item["client"]: item for item in bundle["records"]}
     if set(records) != set(CLIENTS) or len(bundle["records"]) != len(CLIENTS):

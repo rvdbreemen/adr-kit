@@ -1,14 +1,23 @@
 ---
 id: TASK-246
 title: 'Release driver: three defects seen during v0.61.1'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-19T20:43:00Z'
+updated_date: '2026-12-28T18:45:27Z'
+field_updated_at:
+  status: '2026-12-28T18:45:27.456Z'
+  content: '2026-12-28T18:45:27.456Z'
 labels: []
 dependencies: []
 priority: medium
 type: bug
 ordinal: 88000
+workflow_history:
+  - at: '2026-12-28T18:45:27Z'
+    from: To Do
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -22,7 +31,7 @@ Observed while releasing v0.61.1 (TASK-245); causes not yet reproduced in isolat
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 verify names failing test ids in its stop message
-- [ ] #2 tag phase detects a workflow-created tag on origin; regression test reproduces the 45-minute miss
-- [ ] #3 preflight does not refuse a resume whose only gap is this release's own pending syncback
+- [x] #1 verify names failing test ids in its stop message
+- [x] #2 tag phase detects a workflow-created tag on origin; regression test reproduces the 45-minute miss
+- [x] #3 preflight does not refuse a resume whose only gap is this release's own pending syncback
 <!-- AC:END -->

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -53,7 +54,15 @@ def detect_client(
     except (OSError, subprocess.SubprocessError):
         return None
     version = (result.stdout + result.stderr).strip()
-    if result.returncode != 0 or spec.version_marker.casefold() not in version.casefold():
+    if result.returncode != 0:
+        return None
+    # An empty marker accepts any version banner (Pi reports a bare version).
+    if spec.version_marker:
+        if spec.version_marker.casefold() not in version.casefold():
+            return None
+    elif not re.match(r"^\d+\.\d+", version):
+        # Pi reports a bare version number; anything with a product banner is
+        # another binary that happens to answer --version.
         return None
     return Client(name, str(Path(executable).resolve()), version.splitlines()[0])
 
@@ -157,6 +166,8 @@ def detailed_detection(
             "claude": "CLAUDE_CONFIG_DIR",
             "codex": "CODEX_HOME",
             "copilot": "COPILOT_HOME",
+            "pi": "PI_CODING_AGENT_DIR",
+            "omp": "OMP_HOME",
             "hermes": "HERMES_HOME",
         }[name]
         marker = current[1] if current else {}

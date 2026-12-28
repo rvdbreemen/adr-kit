@@ -36,6 +36,12 @@
       "fixture": "clients/fixtures/hermes-missing-lifecycle-moments.json",
       "rationale": "Hermes exposes no pre-compaction context channel, no plan-exit event and no context channel on subagent events.",
       "user_effect": "Session and prompt context stay native; plan exit, subagent and compaction receive no ADR context from the hook."
+    },
+    {
+      "id": "omp-late-pretool-context",
+      "fixture": "clients/fixtures/omp-late-pretool-context.json",
+      "rationale": "OMP delivers tool_call context after the tool batch settles, so pre-edit context reaches the model with the post-edit context.",
+      "user_effect": "The governing decision arrives after the write; the post-edit context reports drift and the commit tier remains the blocking gate."
     }
   ]
 }

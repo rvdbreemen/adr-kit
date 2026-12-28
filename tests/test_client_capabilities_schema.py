@@ -48,18 +48,19 @@ def test_schema_permits_exactly_the_certified_native_clients():
     clients = schema["properties"]["clients"]
     client_ids = set(schema["$defs"]["client"]["properties"]["id"]["enum"])
 
-    assert clients["minItems"] == clients["maxItems"] == 4
-    assert client_ids == CLIENT_IDS
+    expected = CLIENT_IDS | {"omp-cli"}
+    assert clients["minItems"] == clients["maxItems"] == len(expected)
+    assert client_ids == expected
     assert set(
         schema["properties"]["program_scope"]["properties"][
             "first_class_clients"
         ]["const"]
-    ) == CLIENT_IDS
+    ) == expected
     contains_ids = {
         rule["contains"]["properties"]["id"]["const"]
         for rule in clients["allOf"]
     }
-    assert contains_ids == CLIENT_IDS
+    assert contains_ids == expected
 
 
 def test_client_contract_requires_scope_outcomes_events_and_lifecycle_probes():

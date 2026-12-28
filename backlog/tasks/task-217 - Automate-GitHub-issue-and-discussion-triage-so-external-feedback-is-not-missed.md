@@ -1,16 +1,28 @@
 ---
 id: TASK-217
 title: Automate GitHub issue and discussion triage so external feedback is not missed
-status: To Do
+status: Done
 assignee: []
-created_date: '2026-10-05 21:27'
+created_date: '2026-10-05T21:27:00Z'
+updated_date: '2026-12-28T18:46:56Z'
+field_updated_at:
+  status: '2026-12-28T18:46:56.307Z'
+  content: '2026-12-28T18:46:56.307Z'
 labels:
   - github
   - triage
   - community
+milestone: >-
+  Triage workflow, notice script, tests, issue-template config and rolling
+  guardian issue verified.
 dependencies: []
 priority: medium
 ordinal: 61000
+workflow_history:
+  - at: '2026-12-28T18:46:56Z'
+    from: To Do
+    status: Done
+    checked: {ac: [1, 2, 3, 4, 5, 6]}
 ---
 
 ## Description
@@ -21,10 +33,10 @@ Issue #155 (an external bug report) sat unanswered for 26 days. Two contributing
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A scheduled workflow lists open issues and discussions by non-maintainer, non-bot authors with no maintainer comment, using only GITHUB_TOKEN
-- [ ] #2 New untriaged items get a needs-triage label; items unanswered for 3+ days get one maintainer mention, not repeated on every run
-- [ ] #3 Bot-authored items (guardian audit) are excluded from the count
-- [ ] #4 A session-start notice reports the waiting count and oldest age, silent when zero, fail-open when gh or the network is unavailable
-- [ ] #5 Guardian bot behaviour checked: it reuses one rolling issue, or is changed to
-- [ ] #6 Blank issues disabled with a contact link to Discussions
+- [x] #1 A scheduled workflow lists open issues and discussions by non-maintainer, non-bot authors with no maintainer comment, using only GITHUB_TOKEN
+- [x] #2 New untriaged items get a needs-triage label; items unanswered for 3+ days get one maintainer mention, not repeated on every run
+- [x] #3 Bot-authored items (guardian audit) are excluded from the count
+- [x] #4 A session-start notice reports the waiting count and oldest age, silent when zero, fail-open when gh or the network is unavailable
+- [x] #5 Guardian bot behaviour checked: it reuses one rolling issue, or is changed to
+- [x] #6 Blank issues disabled with a contact link to Discussions
 <!-- AC:END -->

@@ -54,7 +54,10 @@ def test_registry_and_workflows_are_exactly_three_clients():
     capabilities = json.loads((ROOT / "clients/capabilities.json").read_text())
     workflows = json.loads((ROOT / "clients/workflows.json").read_text())
 
-    assert capabilities["program_scope"]["first_class_clients"] == list(GEN.CLIENT_IDS)
+    first_class = capabilities["program_scope"]["first_class_clients"]
+    assert first_class[: len(GEN.CLIENT_IDS)] == list(GEN.CLIENT_IDS)
+    assert "omp-cli" in first_class
+    assert [item["id"] for item in capabilities["clients"]][: len(GEN.CLIENT_IDS)] == list(GEN.CLIENT_IDS)
     assert list(workflows["clients"]) == list(GEN.CLIENT_IDS)
     assert len(workflows["workflows"]) == len(MODEL.WORKFLOW_IDS)
     assert [item["id"] for item in workflows["workflows"]] == sorted(

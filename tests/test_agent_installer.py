@@ -71,6 +71,8 @@ def test_detects_only_verified_cli_executables(tmp_path: Path):
         "claude": "2.1.214 (Claude Code)",
         "codex": "codex-cli 0.144.5",
         "copilot": "GitHub Copilot CLI 1.0.70.",
+        "pi": "1.12.0",
+        "omp": "omp/19.8.15",
         "hermes": "Hermes Agent v1.0.8 (2026.9.24) · stable · local a6a705983d77",
     }
     for name in installer.SUPPORTED:
@@ -1022,6 +1024,8 @@ def _effective_settings():
             "codex": {"enabled": None},
             "copilot": {"enabled": None},
             "hermes": {"enabled": None},
+            "pi": {"enabled": None},
+            "omp": {"enabled": None},
         }
     }
 
