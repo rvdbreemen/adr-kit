@@ -16,7 +16,7 @@ milestone: >-
   tests/test_pi_installer.py covers install/update/remove/validate; doctor
   reports pi-package and pi-mcp-bridge checks.
 dependencies: []
-parent_task_id: TASK-247
+parent_task_id: TASK-261
 priority: high
 type: feature
 ordinal: 92000

@@ -13,7 +13,7 @@ labels:
   - typescript
   - mcp
 dependencies: []
-parent_task_id: TASK-247
+parent_task_id: TASK-261
 priority: high
 type: feature
 ordinal: 90000
