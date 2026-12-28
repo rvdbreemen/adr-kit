@@ -1,0 +1,182 @@
+name: Stage name-holder package for npm
+
+# Stages the thin name-holder package @rvdbreemen/adr-kit for a release tag,
+# through npm Trusted Publishing. Every release stages BOTH npm packages:
+# @rvdbreemen/adr-kit (this name-holder) and @rvdbreemen/adr-kit-opencode (the
+# plugin package). Neither may be published alone; see docs/RELEASING.md 3a/3b.
+#
+# npm trusts this workflow only when the package has a Trusted Publisher entry
+# pointing at this repository and this workflow file. The maintainer approves
+# the staged package with 2FA before it becomes public.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Existing release tag to stage, for example v0.63.0
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to stage, for example v0.63.0
+        required: true
+        type: string
+
+concurrency:
+  group: npm-stage-adr-kit-${{ inputs.tag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_NAME: "@rvdbreemen/adr-kit"
+  PACKAGE_DIR: npm/adr-kit
+  NPM_REGISTRY: https://registry.npmjs.org
+
+jobs:
+  preflight:
+    name: Validate name-holder package before staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate release tag input
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$RELEASE_TAG' is not vMAJOR.MINOR.PATCH"
+            exit 1
+          fi
+
+      - name: Check out the exact release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node and npm
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24.x"
+          package-manager-cache: false
+
+      - name: Use staged-publishing-capable npm
+        run: npm install --global npm@11.19.0
+
+      # Do not use setup-node's registry-url here: its empty auth-token
+      # placeholder can prevent npm from starting the OIDC exchange.
+      - name: Configure the npm registry without credentials
+        run: npm config set registry https://registry.npmjs.org/
+
+      - name: Verify tag and package versions
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          TAG_COMMIT="$(git rev-list -n 1 "$RELEASE_TAG")"
+          HEAD_COMMIT="$(git rev-parse HEAD)"
+          PACKAGE_NAME="$(node -p "require('./$PACKAGE_DIR/package.json').name")"
+          PACKAGE_VERSION="$(node -p "require('./$PACKAGE_DIR/package.json').version")"
+
+          [[ "$TAG_COMMIT" = "$HEAD_COMMIT" ]] || {
+            echo "::error::The checkout is not the exact commit referenced by $RELEASE_TAG"
+            exit 1
+          }
+          [[ "$PACKAGE_NAME" = "${{ env.PACKAGE_NAME }}" ]] || {
+            echo "::error::Unexpected npm package name: $PACKAGE_NAME"
+            exit 1
+          }
+          [[ "$PACKAGE_VERSION" = "$VERSION" ]] || {
+            echo "::error::$PACKAGE_DIR/package.json version $PACKAGE_VERSION does not match $RELEASE_TAG"
+            exit 1
+          }
+
+      - name: Check release version sites
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python scripts/check-release-version.py --expect "$RELEASE_TAG"
+
+      - name: Refuse an already published version
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          set +e
+          LOOKUP="$(npm view "$PACKAGE_NAME@$VERSION" version --registry "$NPM_REGISTRY" 2>&1)"
+          STATUS=$?
+          set -e
+
+          if [[ "$STATUS" -eq 0 ]]; then
+            echo "::error::$PACKAGE_NAME@$VERSION is already published"
+            exit 1
+          fi
+          if ! grep -Eqi 'E404|404 Not Found|not found' <<< "$LOOKUP"; then
+            echo "::error::Could not prove that $PACKAGE_NAME@$VERSION is absent"
+            echo "$LOOKUP"
+            exit 1
+          fi
+          echo "$PACKAGE_NAME@$VERSION is not published yet."
+
+      - name: Inspect the npm tarball
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: npm publish --dry-run --access public
+
+  stage:
+    name: Stage name-holder package for maintainer approval
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the exact release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Set up Node and npm
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24.x"
+          package-manager-cache: false
+
+      - name: Use staged-publishing-capable npm
+        run: npm install --global npm@11.19.0
+
+      - name: Configure the npm registry without credentials
+        run: npm config set registry https://registry.npmjs.org/
+
+      - name: Stage package through npm Trusted Publishing
+        working-directory: ${{ env.PACKAGE_DIR }}
+        env:
+          NPM_CONFIG_PROVENANCE: "true"
+        run: npm stage publish --access public
+
+      - name: Publish approval instructions
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          {
+            echo "### npm name-holder package staged"
+            echo
+            echo "Review the staged package at https://www.npmjs.com/staged-packages"
+            echo "Approve it with npm 2FA before it becomes publicly available."
+            echo "Release tag: $RELEASE_TAG"
+            echo
+            echo '```bash'
+            echo "npm dist-tag ls ${{ env.PACKAGE_NAME }}   # latest must be \${RELEASE_TAG#v}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

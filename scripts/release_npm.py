@@ -102,7 +102,9 @@ def npm_wrong_latest(ctx: Context) -> str:
 
 def npm_instructions(ctx: Context) -> str:
     return (
-        f"The OpenCode package for {ctx.tag} is STAGED, not published. npm "
+        f"The npm packages for {ctx.tag} are STAGED, not published: "
+        f"{PACKAGE} and @rvdbreemen/adr-kit (the name-holder). Always approve "
+        f"both for the same release. npm "
         f"requires proof of presence, so no tool can finish this.\n\n"
         f"    npm login\n"
         f"    npm stage list {PACKAGE}\n"
@@ -113,5 +115,6 @@ def npm_instructions(ctx: Context) -> str:
         f"npm sets `latest` to the version published LAST, not the highest. On "
         f"2026-08-26 approving 0.55.1, then 0.53.0, then 0.54.0 left `latest` on "
         f"0.54.0 while 0.55.1 was the release.\n\n"
-        f"    npm dist-tag ls {PACKAGE}   # latest must read {ctx.version}"
+        f"    npm dist-tag ls {PACKAGE}   # latest must read {ctx.version}\n"
+        f"    npm dist-tag ls @rvdbreemen/adr-kit   # latest must read {ctx.version}"
     )
