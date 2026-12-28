@@ -4,6 +4,12 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 
 ## [Unreleased]
 
+
+## [0.64.0] - 2026-12-28
+
+A minor release that adds four decision-lifecycle tools and makes the Pi
+package load and run on Node-based Pi installs.
+
 ### Added
 
 - `bin/adr note` parks a one-line decision note in `docs/adr/notes.md`, outside
@@ -26,6 +32,14 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 - The ADR guide, generator agent, `/adr-kit:adr` and `/adr-kit:grill` carry an
   explicit record-worthiness bar with a veto test and a valid "no ADR needed"
   outcome (TASK-249).
+
+### Fixed
+
+- The Pi extension loads under Node instead of requiring a `Bun` global: hook
+  spawning and interpreter lookup use `node:child_process`, the invalid
+  `setLabel` call made during extension loading is gone, an early-exiting hook
+  can no longer crash Pi with an EPIPE, and a hook that ignores SIGTERM cannot
+  block the lifecycle event past its deadline (TASK-262).
 
 
 ## [0.63.0] - 2026-12-28
@@ -3663,7 +3677,8 @@ The kit now operates in three coordinated modes that match how an AI coding agen
 
 The anti-rationalization guards pattern is adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). The verification gates pattern is adapted from [trailofbits/skills](https://github.com/trailofbits/skills). Both patterns were first combined into a single ADR skill by [Jim van den Breemen's adr-skill](https://github.com/Jvdbreemen/adr-skill); `adr-kit` builds on that combination.
 
-[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.63.0...HEAD
+[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.64.0...HEAD
+[0.64.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.1...v0.62.0
 [0.61.1]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.0...v0.61.1
