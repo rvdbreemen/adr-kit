@@ -1,13 +1,13 @@
 ---
 id: TASK-248
 title: Validate @adr citations in code against the ADR set
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-20T22:33:57Z'
-updated_date: '2026-12-28T21:32:50Z'
+updated_date: '2026-12-28T22:02:53Z'
 field_updated_at:
-  content: '2026-12-28T21:22:30.454Z'
-  status: '2026-12-28T21:32:50.545Z'
+  status: '2026-12-28T22:02:53.435Z'
+  content: '2026-12-28T22:02:53.435Z'
 labels: []
 dependencies: []
 priority: high
@@ -21,6 +21,10 @@ workflow_history:
   - at: '2026-12-28T21:32:50Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-28T22:02:53Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [6]}
 ---
 
 ## Description
@@ -36,7 +40,7 @@ Counterpart of adr-inject: injection points from ADR to code, citations point fr
 - [x] #3 Pre-commit reads the staged blob, not the worktree
 - [x] #4 Guardian or status reports code that still cites an archived or superseded ADR
 - [x] #5 Latency stays within the 2 s budget of tests/fixtures/cli/latency-corpus.json
-- [ ] #6 Full pytest run passes
+- [x] #6 Full pytest run passes
 <!-- AC:END -->
 
 ## Implementation Notes
