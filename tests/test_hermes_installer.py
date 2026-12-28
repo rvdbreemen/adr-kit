@@ -266,7 +266,7 @@ def test_uninstall_removes_the_plugin_and_the_mcp_server(tmp_path, monkeypatch):
 
     joined = [" ".join(command) for command in runner.commands]
     assert any("plugins remove adr-kit" in item for item in joined)
-    assert any("mcp remove adr-kit" in item for item in joined)
+    assert any("config unset mcp_servers.adr-kit" in item for item in joined)
     assert not (home / "plugins" / "adr-kit").exists()
 
 

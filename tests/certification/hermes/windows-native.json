@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "client": "hermes-cli",
+  "contract_date": "2026-12-28",
+  "client_version": "Hermes Agent v1.0.8",
+  "adr_kit_version": "0.64.0",
+  "source_commit": "c3c615af6ae7b2c5b212fc360700cbce8f9963bb",
+  "working_tree_clean": true,
+  "release_eligible": true,
+  "prepared_payload_sha256": "1df16e25db77840c503c766407c4973818575cff138c633e4bf81ea6a41ae978",
+  "official_contract": {
+    "url": "https://hermesagent.com/docs/developer-guide/plugins",
+    "checked_on": "2026-12-28"
+  },
+  "environment": "Windows-11-10.0.26300-SP0; Python 3.12.9; Hermes Agent v1.0.8",
+  "native_lifecycle": {
+    "install": true,
+    "list": true,
+    "disable": true,
+    "enable": true,
+    "no_op_update": true,
+    "uninstall": true,
+    "reinstall": true
+  },
+  "discovery": {
+    "skills": 17,
+    "agents": 0,
+    "hooks": 3,
+    "mcp_servers": 1
+  },
+  "smoke": {
+    "hook_success": true,
+    "malformed_hook_fail_open": true,
+    "mcp_initialize_list": true,
+    "doctor": true
+  },
+  "latency_evidence": {
+    "hooks": {
+      "method_id": "adr-kit-hook-latency-v1",
+      "state": "warm-filesystem",
+      "samples": 30,
+      "all_targets_met": true,
+      "source": "docs/hook-performance.md"
+    },
+    "generation": {
+      "method_id": "client-generation-v1",
+      "samples": 30,
+      "clean_p50_ms": 845.074,
+      "clean_p95_ms": 896.896,
+      "warm_p50_ms": 34.965,
+      "warm_p95_ms": 60.974,
+      "warm_writes": 0,
+      "source": "packaging/client-generation-benchmark.json"
+    }
+  },
+  "evidence_links": [
+    "docs/clients/hermes.md",
+    "tests/test_hermes_plugin.py",
+    "tests/test_hermes_installer.py",
+    "docs/hook-performance.md",
+    "packaging/client-generation-benchmark.json"
+  ],
+  "degradations": [
+    "hermes-deferred-tool-context",
+    "hermes-missing-lifecycle-moments"
+  ],
+  "certification": {
+    "required_outcomes": {
+      "workflow-discovery": true,
+      "task-context": true,
+      "edit-governance": true,
+      "mcp": true,
+      "pre-commit": true,
+      "lifecycle": true,
+      "doctor": true
+    },
+    "fixtures": {
+      "generator": true,
+      "schema": true,
+      "hook": true,
+      "installer": true,
+      "doctor": true,
+      "package": true,
+      "adr-lint": true,
+      "adr-index": true,
+      "regression": true
+    },
+    "native_smoke": {
+      "install": true,
+      "list": true,
+      "workflow-discovery": true,
+      "workflow-invocation": true,
+      "instructions": true,
+      "hook-outcomes": true,
+      "mcp-initialize": true,
+      "mcp-list": true,
+      "mcp-call": true,
+      "second-install-noop": true,
+      "verified-update": true,
+      "rollback": true,
+      "doctor": true,
+      "uninstall-preserves-user-state": true
+    },
+    "lifecycle_preservation": {
+      "unrelated-config": true,
+      "instruction-bytes-outside-markers": true,
+      "local-guide": true,
+      "previous-healthy-payload": true,
+      "source-checkout": true
+    },
+    "native_optimization": {
+      "native-manifest-layout": true,
+      "native-discovery-syntax": true,
+      "client-skill-metadata": true,
+      "concise-prompt-behavior": true,
+      "native-hook-shape": true,
+      "no-deprecated-prompt-claim": true,
+      "deprecated-prompt-first-class": false
+    },
+    "release_policy": {
+      "archive_allowlist_clean": true,
+      "consolidated_candidate": true,
+      "stable_releases_today": 0,
+      "default_or_hook_reversal": false
+    }
+  },
+  "latency_method": "adr-kit-hook-latency-v1",
+  "model_invocation": "not-run: paid/cloud model use requires opt-in",
+  "platforms": {
+    "windows": {
+      "status": "pass"
+    },
+    "macos": {
+      "status": "not-run",
+      "reason": "no macOS runner available"
+    },
+    "linux": {
+      "status": "not-run",
+      "reason": "no Linux runner available"
+    }
+  }
+}

@@ -152,7 +152,7 @@ delivered and how much of it is certified:
 | GitHub Copilot CLI (standalone) | Certified | `install-agent-envs.py` or `copilot plugin install` | Session, prompt, post-edit | [docs/clients/copilot.md](docs/clients/copilot.md) |
 | OpenCode | Native package, not certified | `opencode.json` plugin entry | Prompt, edit, shell, compaction | [docs/clients/opencode.md](docs/clients/opencode.md) |
 | OMP (oh-my-pi) | Native extension; certification pending a passing native record | `install-agent-envs.py --clients omp` or `omp plugin install` | Session, prompt, edit, shell, subagent, compaction | [docs/clients/omp.md](docs/clients/omp.md) |
-| Hermes Agent | Native plugin; certification in progress | `install-agent-envs.py --clients hermes` | Session, prompt, edit, shell, post-edit | [docs/clients/hermes.md](docs/clients/hermes.md) |
+| Hermes Agent | Certified on Windows | `install-agent-envs.py --clients hermes` | Session, prompt, edit, shell, post-edit | [docs/clients/hermes.md](docs/clients/hermes.md) |
 | Pi | Native package, not certified | `install-agent-envs.py --clients pi` or `pi install` | Session, prompt, edit, shell, subagent, compaction | [docs/clients/pi.md](docs/clients/pi.md) |
 | Any other MCP or Agent Skills client | Portable fallback | Manual: MCP server, skills, project guidance | None | [INSTALL.md](INSTALL.md#portable-fallback) |
 
