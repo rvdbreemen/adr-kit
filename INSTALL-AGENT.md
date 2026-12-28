@@ -91,7 +91,7 @@ described in [docs/clients/opencode.md](docs/clients/opencode.md); do not add it
 to the installer client list.
 
 The installer also detects Pi. Select it with `--clients pi` (or install the
-package directly with `pi install npm:@rvdbreemen/adr-kit`); see
+package directly with `pi install npm:@rvdbreemen/adr-kit-opencode`); see
 [docs/clients/pi.md](docs/clients/pi.md).
 
 The installer does not detect OMP (oh-my-pi) either. If `omp` is present and

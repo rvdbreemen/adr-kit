@@ -5,6 +5,43 @@ All notable changes to `adr-kit` are documented in this file. The format follows
 ## [Unreleased]
 
 
+## [0.64.0] - 2026-12-28
+
+A minor release that adds four decision-lifecycle tools and makes the Pi
+package load and run on Node-based Pi installs.
+
+### Added
+
+- `bin/adr note` parks a one-line decision note in `docs/adr/notes.md`, outside
+  lint, the index and context injection; `adr-status` and `adr-guardian state`
+  report the open count and grill accepts a note as source material (TASK-250).
+
+- `bin/adr-atlas` renders a self-contained, deterministic offline HTML decision
+  atlas from `ADR-INDEX.json` with timeline, supersession chains, relationships
+  and a searchable full-text list (TASK-251).
+
+- `bin/adr-citations` validates `@adr ADR-NNN` / `@adr N` citations in code
+  against the ADR set (missing, superseded, historical, out-of-scope), runs on
+  the staged blob from pre-commit, and the guardian reports stale citations
+  (ADR-053, TASK-248).
+
+- `adr-lint` rejects path scopes whose static anchor does not exist or whose
+  shape can never match, and pre-commit blocks a staged deletion that strands a
+  literal scope path (TASK-252).
+
+- The ADR guide, generator agent, `/adr-kit:adr` and `/adr-kit:grill` carry an
+  explicit record-worthiness bar with a veto test and a valid "no ADR needed"
+  outcome (TASK-249).
+
+### Fixed
+
+- The Pi extension loads under Node instead of requiring a `Bun` global: hook
+  spawning and interpreter lookup use `node:child_process`, the invalid
+  `setLabel` call made during extension loading is gone, an early-exiting hook
+  can no longer crash Pi with an EPIPE, and a hook that ignores SIGTERM cannot
+  block the lifecycle event past its deadline (TASK-262).
+
+
 ## [0.63.0] - 2026-12-28
 
 A minor release that adds native Pi package support and turns external-feedback
@@ -3640,7 +3677,8 @@ The kit now operates in three coordinated modes that match how an AI coding agen
 
 The anti-rationalization guards pattern is adapted from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). The verification gates pattern is adapted from [trailofbits/skills](https://github.com/trailofbits/skills). Both patterns were first combined into a single ADR skill by [Jim van den Breemen's adr-skill](https://github.com/Jvdbreemen/adr-skill); `adr-kit` builds on that combination.
 
-[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.63.0...HEAD
+[Unreleased]: https://github.com/rvdbreemen/adr-kit/compare/v0.64.0...HEAD
+[0.64.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.1...v0.62.0
 [0.61.1]: https://github.com/rvdbreemen/adr-kit/compare/v0.61.0...v0.61.1

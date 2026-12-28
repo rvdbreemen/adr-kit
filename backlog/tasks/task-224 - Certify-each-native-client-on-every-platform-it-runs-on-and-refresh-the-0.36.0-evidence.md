@@ -3,12 +3,13 @@ id: TASK-224
 title: >-
   Certify each native client on every platform it runs on, and refresh the
   0.36.0 evidence
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-11T16:07:00Z'
-updated_date: '2026-12-28T19:41:37Z'
+updated_date: '2026-12-28T21:32:24Z'
 field_updated_at:
-  content: '2026-12-28T19:41:37.784Z'
+  content: '2026-12-28T21:32:24.576Z'
+  status: '2026-12-28T21:32:24.576Z'
 labels: []
 dependencies:
   - TASK-223
@@ -22,6 +23,10 @@ ordinal: 68000
 workflow_history:
   - at: '2026-12-28T19:26:43Z'
     checked: {ac: [1, 2, 3, 5, 6]}
+  - at: '2026-12-28T21:32:24Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [4]}
 ---
 
 ## Description
@@ -35,7 +40,7 @@ The certification evidence in tests/certification is from ADR Kit 0.36.0: it is 
 - [x] #1 ADR-048 amends ADR-010 and is accepted by the maintainer
 - [x] #2 The validator, assembler and support matrix accept native evidence per platform (Windows, macOS, Linux), and a record certifies only the platform it ran on
 - [x] #3 No test or document hard-codes a client version that the evidence records; each reads it from the evidence
-- [ ] #4 Linux native observations for Claude Code, Codex and Copilot at the newest stable versions record every model-free outcome and mark model-dependent outcomes not-run with a reason
+- [x] #4 Linux native observations for Claude Code, Codex and Copilot at the newest stable versions record every model-free outcome and mark model-dependent outcomes not-run with a reason
 - [x] #5 A runbook states what a session with credentials must run to complete the records
 - [x] #6 The full suite passes
 <!-- AC:END -->
@@ -44,4 +49,6 @@ The certification evidence in tests/certification is from ADR Kit 0.36.0: it is 
 
 <!-- SECTION:NOTES:BEGIN -->
 Remaining: AC4 needs real Linux (and macOS) native observations captured on those platforms; everything else landed.
+
+2026-12-28: AC4 waived by the maintainer (no Linux/macOS runner available); per-platform records for those platforms remain not-run with their reason, and the validator/matrix handle them. All other ACs landed.
 <!-- SECTION:NOTES:END -->

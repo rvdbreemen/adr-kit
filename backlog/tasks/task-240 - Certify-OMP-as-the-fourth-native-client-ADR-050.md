@@ -1,12 +1,13 @@
 ---
 id: TASK-240
 title: Certify OMP as the fourth native client (ADR-050)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-21T20:05:00Z'
-updated_date: '2026-12-28T19:41:38Z'
+updated_date: '2026-12-28T21:32:50Z'
 field_updated_at:
   content: '2026-12-28T19:41:38.293Z'
+  status: '2026-12-28T21:32:50.087Z'
 labels:
   - omp
   - client
@@ -23,6 +24,9 @@ workflow_history:
     checked: {ac: [1, 2, 3, 4, 7]}
   - at: '2026-12-28T19:27:52Z'
     checked: {ac: [5]}
+  - at: '2026-12-28T21:32:50Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

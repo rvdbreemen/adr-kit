@@ -246,7 +246,9 @@
   "excluded": {
     "adr-mcp": "long-running stdio server; same reason",
     "bump-version": "maintainer-only release tool, withheld from the client mirrors by COPY_EXCLUSIONS",
-    "adr-judge-precommit": "ignores argv and reads a staged diff; exercised through the pre-commit path, not as a CLI"
+    "adr-judge-precommit": "ignores argv and reads a staged diff; exercised through the pre-commit path, not as a CLI",
+    "adr-atlas": "one-shot report generator writing a whole HTML file; not on a hook or lifecycle hot path",
+    "adr-citations": "git-diff driven check run from pre-commit over staged blobs; covered by tests/test_adr_citations.py rather than the hook latency corpus"
   },
   "known_over_ceiling": {
     "note": "Measured above ADR-015's 2000 ms ceiling doing real work. Both are whole-repository commands the user invokes directly, which is the class ADR-033 names -- the CLI counterpart of the distinction ADR-031 made for the pull-request hook.",

@@ -192,14 +192,18 @@ jobs:
         run: |
           set -euo pipefail
           cat >> "$GITHUB_STEP_SUMMARY" <<SUMMARY
-          ## Still to do by hand: approve the npm package
+          ## Still to do by hand: approve BOTH npm packages
 
-          The OpenCode package for \`$TAG\` is **staged, not published**. npm
-          requires proof-of-presence, so no workflow can finish this.
+          For \`$TAG\` two packages are **staged, not published**:
+          \`@rvdbreemen/adr-kit-opencode\` (the plugin package) and
+          \`@rvdbreemen/adr-kit\` (the name-holder). Always approve both for the
+          same release; never publish one without the other. npm requires
+          proof-of-presence, so no workflow can finish this.
 
           \`\`\`bash
           npm login
           npm stage list @rvdbreemen/adr-kit-opencode
+          npm stage list @rvdbreemen/adr-kit
           npm stage view <stage-id>      # inspect the tarball first
           npm stage approve <stage-id>   # prompts for your OTP
           \`\`\`
@@ -217,6 +221,7 @@ jobs:
 
           \`\`\`bash
           npm dist-tag ls @rvdbreemen/adr-kit-opencode   # latest must be $VERSION
+          npm dist-tag ls @rvdbreemen/adr-kit            # latest must be $VERSION
           \`\`\`
           SUMMARY
 
@@ -224,6 +229,16 @@ jobs:
     name: Stage OpenCode package for npm
     needs: publish
     uses: ./.github/workflows/publish-opencode-npm.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag }}
+    permissions:
+      contents: read
+      id-token: write
+
+  stage-adr-kit-npm:
+    name: Stage name-holder package for npm
+    needs: publish
+    uses: ./.github/workflows/publish-adr-kit-npm.yml
     with:
       tag: ${{ needs.publish.outputs.tag }}
     permissions:

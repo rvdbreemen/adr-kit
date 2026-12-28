@@ -2956,6 +2956,59 @@
         "supersedes": [],
         "superseded_by": null
       }
+    },
+    {
+      "id": "ADR-053",
+      "title": "Validate @adr citations in code against the ADR set",
+      "path": "ADR-053-validate-adr-citations-in-code-against-the-adr-set.md",
+      "format": "madr",
+      "status": "Accepted",
+      "date": "2026-12-28",
+      "decision_summary": "Chosen option: a dedicated bin/adr-citations check with a comment syntax, because lint reads ADR files and the citati...",
+      "topics": [
+        "adr citations",
+        "code traceability",
+        "lint"
+      ],
+      "aliases": [
+        "@adr citation check",
+        "code to ADR citations"
+      ],
+      "components": [
+        "adr-lint",
+        "bin/adr-citations"
+      ],
+      "symbols": [],
+      "context_scope": "selective",
+      "decision_contract": {
+        "must": [
+          "Accept @adr ADR-NNN and @adr NNN in code and configuration comments.",
+          "Report missing, superseded, historical and out-of-scope citations with file:line.",
+          "Read the staged blob in the pre-commit path."
+        ],
+        "must_not": [
+          "Treat Markdown files as code citations.",
+          "Call a model or network from the check."
+        ],
+        "exceptions": [
+          "None."
+        ],
+        "verification": [
+          "python bin/adr-citations --repo-root . --adr-dir docs/adr",
+          "python -m pytest -q tests/testadrcitations.py"
+        ]
+      },
+      "scope": {
+        "path_globs": []
+      },
+      "metadata": {
+        "binding": false,
+        "gate": null,
+        "documents_shipped": false,
+        "verified_in": [],
+        "supersedes": [],
+        "superseded_by": null
+      }
     }
   ],
   "relationships": [
@@ -3034,6 +3087,12 @@
     {
       "source": "ADR-004",
       "target": "ADR-051",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-004",
+      "target": "ADR-053",
       "type": "related",
       "resolved": true
     },
@@ -3232,6 +3291,12 @@
     {
       "source": "ADR-010",
       "target": "ADR-051",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-010",
+      "target": "ADR-053",
       "type": "related",
       "resolved": true
     },
@@ -3748,6 +3813,12 @@
     {
       "source": "ADR-028",
       "target": "ADR-009",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-028",
+      "target": "ADR-053",
       "type": "related",
       "resolved": true
     },
@@ -4480,6 +4551,24 @@
     {
       "source": "ADR-052",
       "target": "ADR-051",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-053",
+      "target": "ADR-004",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-053",
+      "target": "ADR-010",
+      "type": "related",
+      "resolved": true
+    },
+    {
+      "source": "ADR-053",
+      "target": "ADR-028",
       "type": "related",
       "resolved": true
     }

@@ -1,12 +1,13 @@
 ---
 id: TASK-248
 title: Validate @adr citations in code against the ADR set
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-20T22:33:57Z'
-updated_date: '2026-12-20T22:35:16Z'
+updated_date: '2026-12-28T21:32:50Z'
 field_updated_at:
-  content: '2026-12-20T22:35:16.023Z'
+  content: '2026-12-28T21:22:30.454Z'
+  status: '2026-12-28T21:32:50.545Z'
 labels: []
 dependencies: []
 priority: high
@@ -15,6 +16,11 @@ ordinal: 90000
 workflow_history:
   - at: '2026-12-20T22:33:57Z'
     status: To Do
+  - at: '2026-12-28T21:22:30Z'
+    checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-28T21:32:50Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -25,10 +31,16 @@ Counterpart of adr-inject: injection points from ADR to code, citations point fr
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 New ADR records citation syntax and check location (lint, judge pre-commit and/or guardian)
-- [ ] #2 Deterministic check with file:line messages for missing, superseded, historical and out-of-scope citations
-- [ ] #3 Pre-commit reads the staged blob, not the worktree
-- [ ] #4 Guardian or status reports code that still cites an archived or superseded ADR
-- [ ] #5 Latency stays within the 2 s budget of tests/fixtures/cli/latency-corpus.json
+- [x] #1 New ADR records citation syntax and check location (lint, judge pre-commit and/or guardian)
+- [x] #2 Deterministic check with file:line messages for missing, superseded, historical and out-of-scope citations
+- [x] #3 Pre-commit reads the staged blob, not the worktree
+- [x] #4 Guardian or status reports code that still cites an archived or superseded ADR
+- [x] #5 Latency stays within the 2 s budget of tests/fixtures/cli/latency-corpus.json
 - [ ] #6 Full pytest run passes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+ADR-053 records syntax (@adr ADR-NNN / @adr N) and the check location (bin/adr-citations, pre-commit staged blob, guardian state). Deterministic, bounded, no model call.
+<!-- SECTION:NOTES:END -->

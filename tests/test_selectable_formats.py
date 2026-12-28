@@ -58,6 +58,8 @@ def materialize(profile: str, destination: Path, number: int = 1) -> Path:
     text = text.replace("YYYY-MM-DD", "2026-07-18")
     text = text.replace("user@example.com", "test@example.com")
     destination.mkdir(parents=True, exist_ok=True)
+    if destination.name == "adr" and destination.parent.name == "docs":
+        (destination.parent.parent / "src").mkdir(exist_ok=True)
     path = destination / f"ADR-{number:03d}-choose-a-queue.md"
     path.write_text(text, encoding="utf-8")
     return path
@@ -78,6 +80,7 @@ def replace_section(path: Path, heading: str, content: str) -> None:
 
 
 def replace_enforcement(path: Path) -> None:
+    (path.parents[2] / "src").mkdir(parents=True, exist_ok=True)
     text = path.read_text(encoding="utf-8")
     start = text.index("```json", text.index("## Enforcement"))
     content_start = text.index("\n", start) + 1

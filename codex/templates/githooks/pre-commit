@@ -52,7 +52,7 @@ set -e
 # freezes at install time. adr-guardian compares this stamp against the
 # installed plugin version and nudges /adr-kit:upgrade when the wrapper lags.
 # Maintained by scripts/bump-version.py; do not edit by hand.
-ADR_KIT_WRAPPER_VERSION="0.63.0"
+ADR_KIT_WRAPPER_VERSION="0.64.0"
 
 if [ "${ADR_KIT_HOOK_DISABLE:-0}" = "1" ]; then
   echo "[adr-kit] hook disabled for this commit (ADR_KIT_HOOK_DISABLE=1)" >&2
@@ -270,6 +270,39 @@ case "$_BUDGET_STATE" in
     ;;
   *) _BUDGET_MS=5000; _WARN_ON_EXCEED=1 ;;
 esac
+
+# --- ADR path-scope anchors (blocking) ---------------------------------------
+# A path_glob whose static anchor no longer exists (or whose shape can never
+# match) is checked against nothing, so the rule it guards silently stopped
+# applying. Check only when the staged diff touches ADRs or deletes files: the
+# lint reads the worktree, and on every other commit there is nothing new to see.
+if [ -n "$ADR_JUDGE" ] && { git diff --cached --name-only | grep -qE '(^|/)docs/adr/ADR-[0-9]+.*\.md$' || git diff --cached --name-only --diff-filter=D | grep -q .; }; then
+  _ADR_LINT="$(dirname "$ADR_JUDGE")/adr-lint"
+  if [ -f "$_ADR_LINT" ]; then
+    _LINT_OUT=$("$_PYTHON3" "$_ADR_LINT" --gates policy --strict --format json "$ROOT/docs/adr" --repo-root "$ROOT" 2>&1)
+    if [ $? -ne 0 ]; then
+      echo "[adr-kit] FAIL: an ADR path scope no longer matches the repository (deleted anchor or a shape that can never match)." >&2
+      printf '%s\n' "$_LINT_OUT" | grep -a "POLICY_PATH_GLOB" >&2 || true
+      exit 1
+    fi
+  fi
+fi
+
+# --- @adr citations in code (blocking, staged blob) ---------------------------
+# A comment citing a deleted, superseded, historical or out-of-scope ADR is
+# stale traceability. Read the staged blob, not the worktree, so a partial
+# commit is judged on what it actually contains (ADR-053).
+if [ -n "$ADR_JUDGE" ]; then
+  _ADR_CITATIONS="$(dirname "$ADR_JUDGE")/adr-citations"
+  if [ -f "$_ADR_CITATIONS" ]; then
+    _CITE_OUT=$("$_PYTHON3" "$_ADR_CITATIONS" --staged --repo-root "$ROOT" --adr-dir "$ROOT/docs/adr" 2>&1)
+    if [ $? -ne 0 ]; then
+      echo "[adr-kit] FAIL: stale @adr citation(s) in the staged change." >&2
+      printf '%s\n' "$_CITE_OUT" >&2
+      exit 1
+    fi
+  fi
+fi
 
 # Run the judge.
 #   - declarative pass:  always-on; fast, regex-only, exits non-zero on violation

@@ -1,4 +1,4 @@
-<!-- adr-kit-guide v0.63.0 -->
+<!-- adr-kit-guide v0.64.0 -->
 <!-- Generated ADR Kit guidance. Local additions belong in .adr-kit/ADR-guide.local.md. -->
 
 # ADR Kit agent guide
@@ -8,6 +8,27 @@ a generated summary as binding. This guide is written so an agent can operate
 adr-kit autonomously: every step names the tool to call, what comes back, and
 how to react. Steps marked **human-gated** must never be performed without an
 explicit human decision.
+
+## Record-worthiness bar
+
+An ADR is not free: every recorded decision dilutes retrieval and the judge,
+so record only what code, tests and existing docs cannot reliably explain.
+Before writing one, weigh importance, breadth of impact, longevity,
+resistance to going stale and hiddenness:
+
+- **Record** a decision that constrains future work, spans components or
+  teams, outlives a sprint, and is not obvious from reading the code (an
+  implicit convention, a rejected alternative, a trade-off).
+- **Do not record** routine upgrades or dependency bumps that follow policy,
+  reversible local refactors, style preferences, or anything that merely
+  restates what the code already says.
+- An existing ADR on a similar topic is no precedent: judge each decision on
+  its own.
+- Name the **veto test**: the concrete future change this decision is meant to
+  stop, or force a conversation about. If you cannot name one, do not record
+  it.
+- "No ADR needed" is a valid outcome. Say so, and point at where the reasoning
+  lives instead (commit message, PR, review comment, or decision note).
 
 ## Tool surface
 
