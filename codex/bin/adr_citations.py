@@ -27,15 +27,43 @@ def _in_scope(path: str, globs: Iterable[str]) -> bool:
     return any(fnmatch.fnmatch(normalized, _norm(glob)) for glob in globs)
 
 
-def load_records(adr_dir: Path) -> Dict[str, dict]:
+def _staged_adr_texts(repo_root: Path, adr_dir: Path) -> Dict[str, str]:
+    """Read staged ADR blobs so --staged judges the snapshot, not the worktree."""
+    texts: Dict[str, str] = {}
+    prefix = _norm(str(adr_dir.relative_to(repo_root))) if adr_dir.is_relative_to(repo_root) else "docs/adr"
+    listed = subprocess.run(
+        ["git", "ls-files", "--stage"], cwd=str(repo_root), capture_output=True,
+        text=True, encoding="utf-8", errors="replace", timeout=10, check=False,
+    )
+    for line in listed.stdout.splitlines():
+        if "\t" not in line:
+            continue
+        meta, name = line.split("\t", 1)
+        if not name.lower().endswith(".md") or not name.startswith(prefix + "/ADR-"):
+            continue
+        blob = subprocess.run(
+            ["git", "show", f":{name}"], cwd=str(repo_root), capture_output=True,
+            text=True, encoding="utf-8", errors="replace", timeout=10, check=False,
+        )
+        if blob.returncode == 0:
+            texts[Path(name).name] = blob.stdout
+    return texts
+
+
+def load_records(adr_dir: Path, repo_root: Optional[Path] = None,
+                 staged: bool = False) -> Dict[str, dict]:
     """Map ADR id to {status, successor, scope} from the ADR files."""
     records: Dict[str, dict] = {}
+    staged_texts = _staged_adr_texts(repo_root, adr_dir) if repo_root is not None and staged else {}
     for path in sorted(adr_dir.glob("ADR-*.md")):
         match = re.match(r"(?i)ADR-(\d{1,4})-", path.name)
         if not match:
             continue
         adr_id = f"ADR-{int(match.group(1)):03d}"
-        text = path.read_text(encoding="utf-8", errors="replace")
+        if path.name in staged_texts:
+            text = staged_texts[path.name]
+        else:
+            text = path.read_text(encoding="utf-8", errors="replace")
         status = "Unknown"
         successor: Optional[str] = None
         front = re.search(r"^status:\s*\"?([A-Za-z]+)\"?", text, re.MULTILINE)
@@ -53,6 +81,7 @@ def load_records(adr_dir: Path) -> Dict[str, dict]:
             if prose:
                 successor = prose.group(1)
         globs = []
+        unrestricted = False
         block = re.search(
             r"^##\s+Enforcement\s*$\n+.*?```json\s*\n(.*?)\n```",
             text, re.IGNORECASE | re.MULTILINE | re.DOTALL,
@@ -69,7 +98,13 @@ def load_records(adr_dir: Path) -> Dict[str, dict]:
                     glob = (rule or {}).get("path_glob")
                     if isinstance(glob, str) and glob:
                         globs.append(glob)
-        records[adr_id] = {"status": status, "successor": successor, "scope": globs}
+                    else:
+                        unrestricted = True
+        records[adr_id] = {
+            "status": status,
+            "successor": successor,
+            "scope": [] if unrestricted else globs,
+        }
     return records
 
 
@@ -150,6 +185,6 @@ def check_files(files: Dict[str, str], records: Dict[str, dict]) -> List[dict]:
 
 def run(repo_root: Path, adr_dir: Path, *, staged: bool = False,
         paths: Optional[List[str]] = None) -> List[dict]:
-    records = load_records(adr_dir)
+    records = load_records(adr_dir, repo_root, staged)
     files = _staged_files(repo_root) if staged else _tracked_files(repo_root, paths or [])
     return check_files(files, records)
